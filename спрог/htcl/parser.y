@@ -20,6 +20,8 @@ typedef struct {
 sym_entry sym_table[MAX_VARS];
 int sym_count = 0;
 
+int in_gen = 0;   /* 1 — внутри тела gen: накапливаем в gen_items */
+
 char output[OUT_SIZE];
 int out_pos = 0;
 
@@ -68,6 +70,44 @@ int get_num_value(const char *name) {
     if (e) return atoi(e->value);
     return 0;
 }
+
+/* --- Цикл gen: тело вывода накапливается и повторяется N раз --- */
+typedef struct {
+    int   kind;   /* 0 = переменная, 1 = открыть div, 2 = закрыть div */
+    char *name;   /* имя переменной для kind 0 */
+} gen_item;
+
+#define MAX_ITEMS 200
+gen_item gen_items[MAX_ITEMS];
+int gen_items_count = 0;
+
+void emit_item(const gen_item *it) {
+    if (it->kind == 1) { emit("<div>\n"); return; }
+    if (it->kind == 2) { emit("</div>\n"); return; }
+    sym_entry *e = sym_find_by_name(it->name);
+    if (e) {
+        emit("<%s>%s</%s>\n", e->tag, e->value, e->tag);
+    } else {
+        fprintf(stderr, "Переменная не найдена: %s\n", it->name);
+    }
+}
+
+void emit_items(void) {
+    for (int i = 0; i < gen_items_count; i++)
+        emit_item(&gen_items[i]);
+}
+
+void gen_push_var(const char *name) {
+    gen_items[gen_items_count].kind = 0;
+    gen_items[gen_items_count].name = strdup(name);
+    gen_items_count++;
+}
+
+void gen_push_div(int kind) {
+    gen_items[gen_items_count].kind = kind;
+    gen_items[gen_items_count].name = NULL;
+    gen_items_count++;
+}
 %}
 
 %union {
@@ -85,6 +125,7 @@ int get_num_value(const char *name) {
 %token <num> TOK_NUMBER
 
 %token TOK_IF TOK_ELSE
+%token TOK_GEN
 %token TOK_GT TOK_LT TOK_GTE TOK_LTE TOK_EQ TOK_NEQ
 %token TOK_P TOK_H1 TOK_QUA TOK_MAKE TOK_ASSIGN
 
@@ -125,6 +166,17 @@ stmt:
 
           free($4.tag); free($4.name); free($4.value);
           free($7.tag); free($7.name); free($7.value);
+      }
+
+    | TOK_GEN TOK_NUMBER TOK_MAKE { in_gen = 1; gen_items_count = 0; }
+        name_list
+      {
+          in_gen = 0;
+          int n = $2;
+          if (n < 0) n = 0;
+          for (int i = 0; i < n; i++)
+              emit_items();
+          gen_items_count = 0;
       }
 ;
 
@@ -198,21 +250,27 @@ name_list:
 name_item:
       TOK_IDENT
       {
-          sym_entry *e = sym_find_by_name($1);
-          if (e) {
-              emit("<%s>%s</%s>\n", e->tag, e->value, e->tag);
+          if (in_gen) {
+              if (gen_items_count < MAX_ITEMS)
+                  gen_push_var($1);
+              free($1);
           } else {
-              fprintf(stderr, "Переменная не найдена: %s\n", $1);
+              sym_entry *e = sym_find_by_name($1);
+              if (e) {
+                  emit("<%s>%s</%s>\n", e->tag, e->value, e->tag);
+              } else {
+                  fprintf(stderr, "Переменная не найдена: %s\n", $1);
+              }
+              free($1);
           }
-          free($1);
       }
     | '['
       {
-          emit("<div>\n");
+          if (in_gen) gen_push_div(1); else emit("<div>\n");
       }
     | ']'
       {
-          emit("</div>\n");
+          if (in_gen) gen_push_div(2); else emit("</div>\n");
       }
 ;
 

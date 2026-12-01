@@ -1,0 +1,541 @@
+Grammar
+
+    0 $accept: input $end
+
+    1 input: %empty
+    2      | input line
+
+    3 line: '\n'
+    4     | stmt '\n'
+
+    5 stmt: assign
+    6     | TOK_MAKE name_list
+    7     | TOK_IF condition ',' assign ',' TOK_ELSE assign
+
+    8 $@1: %empty
+
+    9 stmt: TOK_GEN TOK_NUMBER TOK_MAKE $@1 name_list
+
+   10 assign: TOK_H1 TOK_IDENT TOK_ASSIGN TOK_STRING
+   11       | TOK_P TOK_IDENT TOK_ASSIGN TOK_STRING
+   12       | TOK_QUA TOK_IDENT TOK_ASSIGN TOK_NUMBER
+   13       | TOK_IDENT TOK_ASSIGN TOK_STRING
+
+   14 condition: TOK_IDENT TOK_GT TOK_NUMBER
+   15          | TOK_IDENT TOK_LT TOK_NUMBER
+   16          | TOK_IDENT TOK_GTE TOK_NUMBER
+   17          | TOK_IDENT TOK_LTE TOK_NUMBER
+   18          | TOK_IDENT TOK_EQ TOK_NUMBER
+   19          | TOK_IDENT TOK_NEQ TOK_NUMBER
+
+   20 name_list: name_item
+   21          | name_list name_item
+
+   22 name_item: TOK_IDENT
+   23          | '['
+   24          | ']'
+
+
+Terminals, with rules where they appear
+
+    $end (0) 0
+    '\n' (10) 3 4
+    ',' (44) 7
+    '[' (91) 23
+    ']' (93) 24
+    error (256)
+    TOK_IDENT <str> (258) 10 11 12 13 14 15 16 17 18 19 22
+    TOK_STRING <str> (259) 10 11 13
+    TOK_NUMBER <num> (260) 9 12 14 15 16 17 18 19
+    TOK_IF (261) 7
+    TOK_ELSE (262) 7
+    TOK_GEN (263) 9
+    TOK_GT (264) 14
+    TOK_LT (265) 15
+    TOK_GTE (266) 16
+    TOK_LTE (267) 17
+    TOK_EQ (268) 18
+    TOK_NEQ (269) 19
+    TOK_P (270) 11
+    TOK_H1 (271) 10
+    TOK_QUA (272) 12
+    TOK_MAKE (273) 6 9
+    TOK_ASSIGN (274) 10 11 12 13
+
+
+Nonterminals, with rules where they appear
+
+    $accept (24)
+        on left: 0
+    input (25)
+        on left: 1 2
+        on right: 0 2
+    line (26)
+        on left: 3 4
+        on right: 2
+    stmt (27)
+        on left: 5 6 7 9
+        on right: 4
+    $@1 (28)
+        on left: 8
+        on right: 9
+    assign <assign> (29)
+        on left: 10 11 12 13
+        on right: 5 7
+    condition <num> (30)
+        on left: 14 15 16 17 18 19
+        on right: 7
+    name_list (31)
+        on left: 20 21
+        on right: 6 9 21
+    name_item (32)
+        on left: 22 23 24
+        on right: 20 21
+
+
+State 0
+
+    0 $accept: . input $end
+
+    $default  reduce using rule 1 (input)
+
+    input  go to state 1
+
+
+State 1
+
+    0 $accept: input . $end
+    2 input: input . line
+
+    $end       shift, and go to state 2
+    TOK_IDENT  shift, and go to state 3
+    TOK_IF     shift, and go to state 4
+    TOK_GEN    shift, and go to state 5
+    TOK_P      shift, and go to state 6
+    TOK_H1     shift, and go to state 7
+    TOK_QUA    shift, and go to state 8
+    TOK_MAKE   shift, and go to state 9
+    '\n'       shift, and go to state 10
+
+    line    go to state 11
+    stmt    go to state 12
+    assign  go to state 13
+
+
+State 2
+
+    0 $accept: input $end .
+
+    $default  accept
+
+
+State 3
+
+   13 assign: TOK_IDENT . TOK_ASSIGN TOK_STRING
+
+    TOK_ASSIGN  shift, and go to state 14
+
+
+State 4
+
+    7 stmt: TOK_IF . condition ',' assign ',' TOK_ELSE assign
+
+    TOK_IDENT  shift, and go to state 15
+
+    condition  go to state 16
+
+
+State 5
+
+    9 stmt: TOK_GEN . TOK_NUMBER TOK_MAKE $@1 name_list
+
+    TOK_NUMBER  shift, and go to state 17
+
+
+State 6
+
+   11 assign: TOK_P . TOK_IDENT TOK_ASSIGN TOK_STRING
+
+    TOK_IDENT  shift, and go to state 18
+
+
+State 7
+
+   10 assign: TOK_H1 . TOK_IDENT TOK_ASSIGN TOK_STRING
+
+    TOK_IDENT  shift, and go to state 19
+
+
+State 8
+
+   12 assign: TOK_QUA . TOK_IDENT TOK_ASSIGN TOK_NUMBER
+
+    TOK_IDENT  shift, and go to state 20
+
+
+State 9
+
+    6 stmt: TOK_MAKE . name_list
+
+    TOK_IDENT  shift, and go to state 21
+    '['        shift, and go to state 22
+    ']'        shift, and go to state 23
+
+    name_list  go to state 24
+    name_item  go to state 25
+
+
+State 10
+
+    3 line: '\n' .
+
+    $default  reduce using rule 3 (line)
+
+
+State 11
+
+    2 input: input line .
+
+    $default  reduce using rule 2 (input)
+
+
+State 12
+
+    4 line: stmt . '\n'
+
+    '\n'  shift, and go to state 26
+
+
+State 13
+
+    5 stmt: assign .
+
+    $default  reduce using rule 5 (stmt)
+
+
+State 14
+
+   13 assign: TOK_IDENT TOK_ASSIGN . TOK_STRING
+
+    TOK_STRING  shift, and go to state 27
+
+
+State 15
+
+   14 condition: TOK_IDENT . TOK_GT TOK_NUMBER
+   15          | TOK_IDENT . TOK_LT TOK_NUMBER
+   16          | TOK_IDENT . TOK_GTE TOK_NUMBER
+   17          | TOK_IDENT . TOK_LTE TOK_NUMBER
+   18          | TOK_IDENT . TOK_EQ TOK_NUMBER
+   19          | TOK_IDENT . TOK_NEQ TOK_NUMBER
+
+    TOK_GT   shift, and go to state 28
+    TOK_LT   shift, and go to state 29
+    TOK_GTE  shift, and go to state 30
+    TOK_LTE  shift, and go to state 31
+    TOK_EQ   shift, and go to state 32
+    TOK_NEQ  shift, and go to state 33
+
+
+State 16
+
+    7 stmt: TOK_IF condition . ',' assign ',' TOK_ELSE assign
+
+    ','  shift, and go to state 34
+
+
+State 17
+
+    9 stmt: TOK_GEN TOK_NUMBER . TOK_MAKE $@1 name_list
+
+    TOK_MAKE  shift, and go to state 35
+
+
+State 18
+
+   11 assign: TOK_P TOK_IDENT . TOK_ASSIGN TOK_STRING
+
+    TOK_ASSIGN  shift, and go to state 36
+
+
+State 19
+
+   10 assign: TOK_H1 TOK_IDENT . TOK_ASSIGN TOK_STRING
+
+    TOK_ASSIGN  shift, and go to state 37
+
+
+State 20
+
+   12 assign: TOK_QUA TOK_IDENT . TOK_ASSIGN TOK_NUMBER
+
+    TOK_ASSIGN  shift, and go to state 38
+
+
+State 21
+
+   22 name_item: TOK_IDENT .
+
+    $default  reduce using rule 22 (name_item)
+
+
+State 22
+
+   23 name_item: '[' .
+
+    $default  reduce using rule 23 (name_item)
+
+
+State 23
+
+   24 name_item: ']' .
+
+    $default  reduce using rule 24 (name_item)
+
+
+State 24
+
+    6 stmt: TOK_MAKE name_list .
+   21 name_list: name_list . name_item
+
+    TOK_IDENT  shift, and go to state 21
+    '['        shift, and go to state 22
+    ']'        shift, and go to state 23
+
+    $default  reduce using rule 6 (stmt)
+
+    name_item  go to state 39
+
+
+State 25
+
+   20 name_list: name_item .
+
+    $default  reduce using rule 20 (name_list)
+
+
+State 26
+
+    4 line: stmt '\n' .
+
+    $default  reduce using rule 4 (line)
+
+
+State 27
+
+   13 assign: TOK_IDENT TOK_ASSIGN TOK_STRING .
+
+    $default  reduce using rule 13 (assign)
+
+
+State 28
+
+   14 condition: TOK_IDENT TOK_GT . TOK_NUMBER
+
+    TOK_NUMBER  shift, and go to state 40
+
+
+State 29
+
+   15 condition: TOK_IDENT TOK_LT . TOK_NUMBER
+
+    TOK_NUMBER  shift, and go to state 41
+
+
+State 30
+
+   16 condition: TOK_IDENT TOK_GTE . TOK_NUMBER
+
+    TOK_NUMBER  shift, and go to state 42
+
+
+State 31
+
+   17 condition: TOK_IDENT TOK_LTE . TOK_NUMBER
+
+    TOK_NUMBER  shift, and go to state 43
+
+
+State 32
+
+   18 condition: TOK_IDENT TOK_EQ . TOK_NUMBER
+
+    TOK_NUMBER  shift, and go to state 44
+
+
+State 33
+
+   19 condition: TOK_IDENT TOK_NEQ . TOK_NUMBER
+
+    TOK_NUMBER  shift, and go to state 45
+
+
+State 34
+
+    7 stmt: TOK_IF condition ',' . assign ',' TOK_ELSE assign
+
+    TOK_IDENT  shift, and go to state 3
+    TOK_P      shift, and go to state 6
+    TOK_H1     shift, and go to state 7
+    TOK_QUA    shift, and go to state 8
+
+    assign  go to state 46
+
+
+State 35
+
+    9 stmt: TOK_GEN TOK_NUMBER TOK_MAKE . $@1 name_list
+
+    $default  reduce using rule 8 ($@1)
+
+    $@1  go to state 47
+
+
+State 36
+
+   11 assign: TOK_P TOK_IDENT TOK_ASSIGN . TOK_STRING
+
+    TOK_STRING  shift, and go to state 48
+
+
+State 37
+
+   10 assign: TOK_H1 TOK_IDENT TOK_ASSIGN . TOK_STRING
+
+    TOK_STRING  shift, and go to state 49
+
+
+State 38
+
+   12 assign: TOK_QUA TOK_IDENT TOK_ASSIGN . TOK_NUMBER
+
+    TOK_NUMBER  shift, and go to state 50
+
+
+State 39
+
+   21 name_list: name_list name_item .
+
+    $default  reduce using rule 21 (name_list)
+
+
+State 40
+
+   14 condition: TOK_IDENT TOK_GT TOK_NUMBER .
+
+    $default  reduce using rule 14 (condition)
+
+
+State 41
+
+   15 condition: TOK_IDENT TOK_LT TOK_NUMBER .
+
+    $default  reduce using rule 15 (condition)
+
+
+State 42
+
+   16 condition: TOK_IDENT TOK_GTE TOK_NUMBER .
+
+    $default  reduce using rule 16 (condition)
+
+
+State 43
+
+   17 condition: TOK_IDENT TOK_LTE TOK_NUMBER .
+
+    $default  reduce using rule 17 (condition)
+
+
+State 44
+
+   18 condition: TOK_IDENT TOK_EQ TOK_NUMBER .
+
+    $default  reduce using rule 18 (condition)
+
+
+State 45
+
+   19 condition: TOK_IDENT TOK_NEQ TOK_NUMBER .
+
+    $default  reduce using rule 19 (condition)
+
+
+State 46
+
+    7 stmt: TOK_IF condition ',' assign . ',' TOK_ELSE assign
+
+    ','  shift, and go to state 51
+
+
+State 47
+
+    9 stmt: TOK_GEN TOK_NUMBER TOK_MAKE $@1 . name_list
+
+    TOK_IDENT  shift, and go to state 21
+    '['        shift, and go to state 22
+    ']'        shift, and go to state 23
+
+    name_list  go to state 52
+    name_item  go to state 25
+
+
+State 48
+
+   11 assign: TOK_P TOK_IDENT TOK_ASSIGN TOK_STRING .
+
+    $default  reduce using rule 11 (assign)
+
+
+State 49
+
+   10 assign: TOK_H1 TOK_IDENT TOK_ASSIGN TOK_STRING .
+
+    $default  reduce using rule 10 (assign)
+
+
+State 50
+
+   12 assign: TOK_QUA TOK_IDENT TOK_ASSIGN TOK_NUMBER .
+
+    $default  reduce using rule 12 (assign)
+
+
+State 51
+
+    7 stmt: TOK_IF condition ',' assign ',' . TOK_ELSE assign
+
+    TOK_ELSE  shift, and go to state 53
+
+
+State 52
+
+    9 stmt: TOK_GEN TOK_NUMBER TOK_MAKE $@1 name_list .
+   21 name_list: name_list . name_item
+
+    TOK_IDENT  shift, and go to state 21
+    '['        shift, and go to state 22
+    ']'        shift, and go to state 23
+
+    $default  reduce using rule 9 (stmt)
+
+    name_item  go to state 39
+
+
+State 53
+
+    7 stmt: TOK_IF condition ',' assign ',' TOK_ELSE . assign
+
+    TOK_IDENT  shift, and go to state 3
+    TOK_P      shift, and go to state 6
+    TOK_H1     shift, and go to state 7
+    TOK_QUA    shift, and go to state 8
+
+    assign  go to state 54
+
+
+State 54
+
+    7 stmt: TOK_IF condition ',' assign ',' TOK_ELSE assign .
+
+    $default  reduce using rule 7 (stmt)

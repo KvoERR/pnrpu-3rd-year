@@ -21,6 +21,7 @@ static char *str_dup(const char *s) {
 "h1"                { return TOK_H1; }
 "qua"               { return TOK_QUA; }
 "make"              { return TOK_MAKE; }
+"gen"               { return TOK_GEN; }
 "if"                { return TOK_IF; }
 "else"              { return TOK_ELSE; }
 
