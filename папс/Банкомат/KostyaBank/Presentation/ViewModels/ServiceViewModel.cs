@@ -1,8 +1,7 @@
-using System.Windows.Input;
-using KostyaBankApp.Models;
-using KostyaBankApp.Services;
+﻿using System.Windows.Input;
+using KostyaBankApp.Application;
 
-namespace KostyaBankApp.ViewModels;
+namespace KostyaBankApp.Presentation.ViewModels;
 
 /// <summary>
 /// ViewModel для экрана сервисных операций.

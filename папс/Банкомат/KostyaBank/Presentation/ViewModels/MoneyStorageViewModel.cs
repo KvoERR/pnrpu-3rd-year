@@ -1,11 +1,10 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Input;
-using KostyaBankApp.Models;
-using KostyaBankApp.Services;
+using KostyaBankApp.Application;
 
-namespace KostyaBankApp.ViewModels;
+namespace KostyaBankApp.Presentation.ViewModels;
 
 /// <summary>
 /// ViewModel для хранилища денег (загрузка/выгрузка купюр по номиналам).

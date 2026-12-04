@@ -1,6 +1,6 @@
-using KostyaBankApp.Models;
+﻿using KostyaBankApp.Application;
 
-namespace KostyaBankApp.ViewModels;
+namespace KostyaBankApp.Presentation.ViewModels;
 
 /// <summary>
 /// ViewModel-обёртка для ввода количества купюр конкретного номинала.

@@ -1,6 +1,6 @@
-using System.Windows.Controls;
+﻿using System.Windows.Controls;
 
-namespace KostyaBankApp.Views;
+namespace KostyaBankApp.Presentation.Views;
 
 /// <summary>
 /// Interaction logic for ServiceView.xaml

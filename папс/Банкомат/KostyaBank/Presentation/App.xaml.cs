@@ -1,12 +1,14 @@
 ﻿using System.Windows;
+using WpfApplication = System.Windows.Application;
 using System.IO;
 using System.Windows.Threading;
-using KostyaBankApp.Models;
-using KostyaBankApp.Services;
-using KostyaBankApp.ViewModels;
+using KostyaBankApp.Application;
+using KostyaBankApp.Presentation.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace KostyaBankApp;
+using KostyaBankApp.Infrastructure;
+
+namespace KostyaBankApp.Presentation;
 
 public static class Log
 {
@@ -23,7 +25,7 @@ public static class Log
     }
 }
 
-public partial class App : Application
+public partial class App : WpfApplication
 {
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -79,7 +81,7 @@ public partial class App : Application
         var mainWindow = new Views.MainWindow();
         mainWindow.DataContext = navigator;
         mainWindow.Show();
-        Application.Current.MainWindow = mainWindow;
+        WpfApplication.Current.MainWindow = mainWindow;
 
         // --- Стартовый экран: одна строка, без регистрации ---
         navigator.Navigate<CardEntryViewModel>();

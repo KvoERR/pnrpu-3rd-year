@@ -1,9 +1,9 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using KostyaBankApp.ViewModels;
+using KostyaBankApp.Presentation.ViewModels;
 
-namespace KostyaBankApp.Views;
+namespace KostyaBankApp.Presentation.Views;
 
 /// <summary>
 /// Base user control for card operation forms.

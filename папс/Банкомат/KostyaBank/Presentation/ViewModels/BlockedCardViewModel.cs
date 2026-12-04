@@ -1,7 +1,7 @@
-using System.ComponentModel;
-using KostyaBankApp.Models;
+﻿using System.ComponentModel;
+using KostyaBankApp.Domain;
 
-namespace KostyaBankApp.ViewModels;
+namespace KostyaBankApp.Presentation.ViewModels;
 
 /// <summary>
 /// Представление заблокированной карты для UI.

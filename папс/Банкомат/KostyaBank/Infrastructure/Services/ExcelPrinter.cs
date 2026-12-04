@@ -1,9 +1,12 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.IO;
 using System.Text;
 using System;
 
-namespace KostyaBankApp.Models;
+using KostyaBankApp.Application;
+using KostyaBankApp.Domain;
+
+namespace KostyaBankApp.Infrastructure;
 
 /// <summary>
 /// Принтер для формирования и сохранения чеков/справок.

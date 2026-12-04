@@ -1,15 +1,6 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 
-namespace KostyaBankApp.Models;
-
-/// <summary>
-/// Поставщик доступных номиналов купюр.
-/// Открывает для расширения: новый номинал = добавить новый класс-провайдер.
-/// </summary>
-public interface INominalProvider
-{
-    ReadOnlyCollection<int> Nominals { get; }
-}
+namespace KostyaBankApp.Application;
 
 /// <summary>
 /// Стандартный набор номиналов для банкомата.

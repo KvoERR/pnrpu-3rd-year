@@ -1,10 +1,10 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.IO;
 using System.Windows.Input;
-using KostyaBankApp.Models;
-using KostyaBankApp.Services;
+using KostyaBankApp.Domain;
+using KostyaBankApp.Application;
 
-namespace KostyaBankApp.ViewModels;
+namespace KostyaBankApp.Presentation.ViewModels;
 
 /// <summary>
 /// ViewModel for the cash withdrawal form.

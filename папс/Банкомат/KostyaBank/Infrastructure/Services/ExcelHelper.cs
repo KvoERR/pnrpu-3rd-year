@@ -1,6 +1,6 @@
-using OfficeOpenXml;
+﻿using OfficeOpenXml;
 
-namespace KostyaBankApp.Models;
+namespace KostyaBankApp.Infrastructure;
 
 /// <summary>
 /// Общие утилиты для чтения Excel-файлов.

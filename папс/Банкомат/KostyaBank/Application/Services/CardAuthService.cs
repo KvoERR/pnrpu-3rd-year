@@ -1,6 +1,6 @@
-using KostyaBankApp.Models;
+﻿using KostyaBankApp.Domain;
 
-namespace KostyaBankApp.Services;
+namespace KostyaBankApp.Application;
 
 /// <summary>
 /// Результат попытки аутентификации карты.
@@ -27,15 +27,6 @@ public class AuthResult
     public static AuthResult CardBlocked() => new(false, null, "Карта заблокирована", "Карта заблокирована", true);
 }
 
-/// <summary>
-/// Сервис аутентификации карт.
-/// Отвечает только за проверку PIN и блокировку после 3 неудачных попыток.
-/// </summary>
-public interface ICardAuthService
-{
-    AuthResult Authenticate(string cardNumber, string pinCode);
-    bool IsCardBlocked(string cardNumber);
-}
 
 /// <summary>
 /// Реализация сервиса аутентификации.

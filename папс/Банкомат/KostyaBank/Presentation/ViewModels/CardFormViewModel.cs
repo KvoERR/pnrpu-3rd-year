@@ -1,9 +1,9 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Input;
-using KostyaBankApp.Models;
-using KostyaBankApp.Services;
+using KostyaBankApp.Domain;
+using KostyaBankApp.Application;
 
-namespace KostyaBankApp.ViewModels;
+namespace KostyaBankApp.Presentation.ViewModels;
 
 /// <summary>
 /// Base class for card operation forms.

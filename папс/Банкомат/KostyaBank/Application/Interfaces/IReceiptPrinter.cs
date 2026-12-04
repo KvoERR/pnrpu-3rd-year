@@ -1,6 +1,8 @@
-using System;
+﻿using System;
 
-namespace KostyaBankApp.Models;
+using KostyaBankApp.Domain;
+
+namespace KostyaBankApp.Application;
 
 /// <summary>
 /// Принтер для формирования и сохранения чеков/справок.

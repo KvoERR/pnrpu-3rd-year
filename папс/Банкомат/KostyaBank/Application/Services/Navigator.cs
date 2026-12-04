@@ -1,7 +1,6 @@
-using System.ComponentModel;
-using KostyaBankApp.Models;
+﻿using System.ComponentModel;
 
-namespace KostyaBankApp.Services;
+namespace KostyaBankApp.Application;
 
 public class Navigator : INavigator, INotifyPropertyChanged
 {

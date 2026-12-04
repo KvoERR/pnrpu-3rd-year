@@ -1,4 +1,4 @@
-namespace KostyaBankApp.Models;
+﻿namespace KostyaBankApp.Application;
 
 public interface INavigator
 {

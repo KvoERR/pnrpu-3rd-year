@@ -1,4 +1,4 @@
-namespace KostyaBankApp.Models;
+﻿namespace KostyaBankApp.Application;
 
 /// <summary>
 /// Результат валидации.
@@ -16,16 +16,6 @@ public class ValidationResult
 
     public static ValidationResult Ok() => new(true);
     public static ValidationResult Fail(string error) => new(false, error);
-}
-
-/// <summary>
-/// Валидатор номера карты и PIN-кода.
-/// Отвечает только за форматную проверку (SRP).
-/// </summary>
-public interface ICardValidator
-{
-    ValidationResult ValidateCardNumber(string cardNumber);
-    ValidationResult ValidatePin(string pinCode);
 }
 
 /// <summary>

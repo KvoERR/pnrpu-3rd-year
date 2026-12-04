@@ -1,19 +1,9 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
-namespace KostyaBankApp.Models;
+using KostyaBankApp.Application;
 
-/// <summary>
-/// Контракт хранилища наличных.
-/// </summary>
-public interface IMoneyStorageData
-{
-    int Sum { get; }
-    void Add(int nominal, int count);
-    int GetCount(int nominal);
-    bool Remove(int nominal, int count);
-    void Clear();
-    IEnumerable<(int Nominal, int Count)> GetAll();
-}
+namespace KostyaBankApp.Infrastructure;
+
 
 /// <summary>
 /// Реализация на Dictionary — замена на SortedDictionary/другую структуру без изменения контракта.

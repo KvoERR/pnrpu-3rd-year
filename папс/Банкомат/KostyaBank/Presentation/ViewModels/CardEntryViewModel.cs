@@ -1,8 +1,8 @@
-using System.Windows.Input;
-using KostyaBankApp.Models;
-using KostyaBankApp.Services;
+﻿using System.Windows.Input;
+using KostyaBankApp.Domain;
+using KostyaBankApp.Application;
 
-namespace KostyaBankApp.ViewModels;
+namespace KostyaBankApp.Presentation.ViewModels;
 
 /// <summary>
 /// ViewModel для ввода карты и PIN-кода.

@@ -1,7 +1,9 @@
-using System.Linq;
+﻿using System.Linq;
 using OfficeOpenXml;
 
-namespace KostyaBankApp.Models;
+using KostyaBankApp.Application;
+
+namespace KostyaBankApp.Infrastructure;
 
 /// <summary>
 /// Репозиторий для хранения наличных — отвечает только за I/O (Excel).

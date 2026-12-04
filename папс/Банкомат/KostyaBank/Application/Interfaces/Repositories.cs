@@ -1,6 +1,8 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
-namespace KostyaBankApp.Models;
+using KostyaBankApp.Domain;
+
+namespace KostyaBankApp.Application;
 
 /// <summary>
 /// Репозиторий поиска карт в основной базе.

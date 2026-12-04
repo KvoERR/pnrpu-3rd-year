@@ -1,8 +1,8 @@
-using System.IO;
-using KostyaBankApp.Models;
-using KostyaBankApp.Services;
+﻿using System.IO;
+using KostyaBankApp.Domain;
+using KostyaBankApp.Application;
 
-namespace KostyaBankApp.ViewModels;
+namespace KostyaBankApp.Presentation.ViewModels;
 
 /// <summary>
 /// ViewModel for the balance display form.

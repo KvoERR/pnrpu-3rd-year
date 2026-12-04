@@ -1,4 +1,4 @@
-namespace KostyaBankApp.Models;
+﻿namespace KostyaBankApp.Domain;
 
 /// <summary>
 /// Бизнес-модель банковской карты. Чистая POCO — без валидации и UI-логики.

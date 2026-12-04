@@ -1,7 +1,7 @@
-<UserControl x:Class="KostyaBankApp.Views.CardStorageView"
+﻿<UserControl x:Class="KostyaBankApp.Presentation.Views.CardStorageView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-              xmlns:viewmodels="clr-namespace:KostyaBankApp.ViewModels"
+              xmlns:viewmodels="clr-namespace:KostyaBankApp.Presentation.ViewModels"
              Height="500" Width="520">
 
     <UserControl.Resources>
