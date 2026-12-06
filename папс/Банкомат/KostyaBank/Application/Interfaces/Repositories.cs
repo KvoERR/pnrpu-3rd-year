@@ -1,7 +1,5 @@
 ﻿using System.Collections.Generic;
 
-using KostyaBankApp.Domain;
-
 namespace KostyaBankApp.Application;
 
 /// <summary>
