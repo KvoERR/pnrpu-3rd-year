@@ -275,19 +275,35 @@ def build_drawio():
     INHERIT = "endArrow=block;endFill=1;endSize=12;html=1;strokeColor=#333333;"
     DEP = "endArrow=open;endFill=0;endSize=10;dashed=1;html=1;strokeColor=#444444;"
     AGG = "endArrow=none;startArrow=diamond;startFill=0;startSize=14;html=1;strokeColor=#444444;"
+    def ports(a, b):
+        ax, ay, aw, ah = BOXES[a]
+        bx, by, bw, bh = BOXES[b]
+        dx = (bx + bw/2) - (ax + aw/2)
+        dy = (by + bh/2) - (ay + ah/2)
+        if abs(dx) >= abs(dy):
+            ex, ey = (1, 0.5) if dx >= 0 else (0, 0.5)
+            nx, ny = (0, 0.5) if dx >= 0 else (1, 0.5)
+        else:
+            ex, ey = (0.5, 1) if dy >= 0 else (0.5, 0)
+            nx, ny = (0.5, 0) if dy >= 0 else (0.5, 1)
+        return (f'exitX={ex};exitY={ey};exitDx=0;exitDy=0;'
+                f'entryX={nx};entryY={ny};entryDx=0;entryDy=0;')
+
     for name, bases in BASES.items():
         for b in bases:
             if b not in cid: continue
             style = REALIZ if TYPE.get(b) == 'in' else INHERIT
             cells.append(
-                f'<mxCell id="{nid()}" value="" style="{style}" edge="1" parent="1" '
-                f'source="{cid[name]}" target="{cid[b]}"><mxGeometry relative="1" as="geometry"/></mxCell>')
+                f'<mxCell id="{nid()}" value="" style="{style}{ports(name, b)}" edge="1" '
+                f'parent="1" source="{cid[name]}" target="{cid[b]}">'
+                f'<mxGeometry relative="1" as="geometry"/></mxCell>')
     for (frm, to, kind) in EDGES:
         if frm not in cid or to not in cid: continue
         style = DEP if kind == 'dep' else AGG
         cells.append(
-            f'<mxCell id="{nid()}" value="" style="{style}" edge="1" parent="1" '
-            f'source="{cid[frm]}" target="{cid[to]}"><mxGeometry relative="1" as="geometry"/></mxCell>')
+            f'<mxCell id="{nid()}" value="" style="{style}{ports(frm, to)}" edge="1" '
+            f'parent="1" source="{cid[frm]}" target="{cid[to]}">'
+            f'<mxGeometry relative="1" as="geometry"/></mxCell>')
     body = '\n        '.join(cells)
     return ('<mxfile host="app.diagrams.net" agent="MultiTool" version="24.7.17" type="device">'
             '<diagram id="kostyabank-original" name="KostyaBank — исходная система">'
@@ -303,7 +319,17 @@ def build_svg():
     W = int(maxx + 60); Hh = int(maxy + 60)
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{Hh}" '
            f'viewBox="0 0 {W} {Hh}" font-family="Segoe UI, Arial, sans-serif">',
-           f'<rect width="{W}" height="{Hh}" fill="#ffffff"/>']
+           f'<rect width="{W}" height="{Hh}" fill="#ffffff"/>',
+           '<defs>'
+           '<marker id="m-open" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" orient="auto">'
+           '<path d="M1 1 L13 7 L1 13" fill="none" stroke="#666666" stroke-width="1.4"/></marker>'
+           '<marker id="m-hollow" viewBox="0 0 16 16" refX="15" refY="8" markerWidth="16" markerHeight="16" orient="auto">'
+           '<path d="M1 1 L15 8 L1 15 Z" fill="#FFFFFF" stroke="#333333" stroke-width="1.4"/></marker>'
+           '<marker id="m-filled" viewBox="0 0 16 16" refX="15" refY="8" markerWidth="16" markerHeight="16" orient="auto">'
+           '<path d="M1 1 L15 8 L1 15 Z" fill="#333333" stroke="#333333" stroke-width="1.2"/></marker>'
+           '<marker id="m-diamond" viewBox="0 0 18 12" refX="1" refY="6" markerWidth="18" markerHeight="12" orient="auto">'
+           '<path d="M1 6 L9 1 L17 6 L9 11 Z" fill="#FFFFFF" stroke="#555555" stroke-width="1.3"/></marker>'
+           '</defs>']
     for layer in ORDER:
         lx, ly, lw, lh = LAYERS[layer]
         fill, stroke, bg = GROUP_COLORS[layer]
@@ -311,20 +337,41 @@ def build_svg():
                    f'fill="{bg}" stroke="{stroke}" stroke-width="2"/>')
         out.append(f'<text x="{lx+lw/2}" y="{ly+28}" text-anchor="middle" font-size="18" '
                    f'font-weight="bold" fill="{stroke}">{esc_text(layer)}</text>')
-    def ctr(n):
-        x, y, w, h = BOXES[n]; return x + w/2, y + h/2
+    def edge_points(a, b, gap=3.0):
+        ax, ay, aw, ah = BOXES[a]
+        bx, by, bw, bh = BOXES[b]
+        acx, acy = ax + aw/2, ay + ah/2
+        bcx, bcy = bx + bw/2, by + bh/2
+        dx, dy = bcx - acx, bcy - acy
+        if dx == 0 and dy == 0:
+            return acx, acy, bcx, bcy
+        sa = min((aw/2 + gap)/abs(dx) if dx else float('inf'),
+                 (ah/2 + gap)/abs(dy) if dy else float('inf'))
+        sb = min((bw/2 + gap)/abs(dx) if dx else float('inf'),
+                 (bh/2 + gap)/abs(dy) if dy else float('inf'))
+        return acx + dx*sa, acy + dy*sa, bcx - dx*sb, bcy - dy*sb
+
     for name, bases in BASES.items():
         for b in bases:
             if b in BOXES:
-                x1, y1 = ctr(name); x2, y2 = ctr(b)
-                dash = ' stroke-dasharray="6 4"' if TYPE.get(b) == 'in' else ''
-                out.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" '
-                           f'stroke="#555" stroke-width="1.2"{dash}/>')
+                x1, y1, x2, y2 = edge_points(name, b)
+                if TYPE.get(b) == 'in':
+                    out.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" '
+                               f'stroke="#333333" stroke-width="1.2" stroke-dasharray="7 4" '
+                               f'marker-end="url(#m-hollow)"/>')
+                else:
+                    out.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" '
+                               f'stroke="#333333" stroke-width="1.2" marker-end="url(#m-filled)"/>')
     for (frm, to, kind) in EDGES:
         if frm in BOXES and to in BOXES:
-            x1, y1 = ctr(frm); x2, y2 = ctr(to)
-            out.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" '
-                       f'stroke="#888" stroke-width="1" stroke-dasharray="3 3"/>')
+            x1, y1, x2, y2 = edge_points(frm, to)
+            if kind == 'agg':
+                out.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" '
+                           f'stroke="#555555" stroke-width="1.1" marker-start="url(#m-diamond)"/>')
+            else:
+                out.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" '
+                           f'stroke="#666666" stroke-width="1" stroke-dasharray="4 3" '
+                           f'marker-end="url(#m-open)"/>')
     for _layer, name, typ, fields, methods, bases in CLASSES:
         ax, ay, w, h = BOXES[name]
         fill, stroke, bg = GROUP_COLORS[_layer]

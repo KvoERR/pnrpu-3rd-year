@@ -1,0 +1,286 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1796" height="1894" viewBox="0 0 1796 1894" font-family="Segoe UI, Arial, sans-serif">
+<rect width="1796" height="1894" fill="#ffffff"/>
+<defs><marker id="m-open" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" orient="auto"><path d="M1 1 L13 7 L1 13" fill="none" stroke="#666666" stroke-width="1.4"/></marker><marker id="m-hollow" viewBox="0 0 16 16" refX="15" refY="8" markerWidth="16" markerHeight="16" orient="auto"><path d="M1 1 L15 8 L1 15 Z" fill="#FFFFFF" stroke="#333333" stroke-width="1.4"/></marker><marker id="m-filled" viewBox="0 0 16 16" refX="15" refY="8" markerWidth="16" markerHeight="16" orient="auto"><path d="M1 1 L15 8 L1 15 Z" fill="#333333" stroke="#333333" stroke-width="1.2"/></marker><marker id="m-diamond" viewBox="0 0 18 12" refX="1" refY="6" markerWidth="18" markerHeight="12" orient="auto"><path d="M1 6 L9 1 L17 6 L9 11 Z" fill="#FFFFFF" stroke="#555555" stroke-width="1.3"/></marker></defs>
+<rect x="30" y="30" width="880" height="637" rx="14" fill="#F4FAF3" stroke="#2E6B27" stroke-width="2"/>
+<text x="470.0" y="58" text-anchor="middle" font-size="18" font-weight="bold" fill="#2E6B27">Models</text>
+<rect x="30" y="713" width="1732" height="710" rx="14" fill="#FBF4F7" stroke="#7A3E5C" stroke-width="2"/>
+<text x="896.0" y="741" text-anchor="middle" font-size="18" font-weight="bold" fill="#7A3E5C">ViewModels</text>
+<rect x="30" y="1469" width="880" height="163" rx="14" fill="#F2F8FD" stroke="#1F4E79" stroke-width="2"/>
+<text x="470.0" y="1497" text-anchor="middle" font-size="18" font-weight="bold" fill="#1F4E79">Views и запуск</text>
+<rect x="30" y="1678" width="644" height="182" rx="14" fill="#FFF9E6" stroke="#7F6000" stroke-width="2"/>
+<text x="352.0" y="1706" text-anchor="middle" font-size="18" font-weight="bold" fill="#7F6000">.NET-интерфейсы</text>
+<line x1="186.7" y1="511.0" x2="197.7" y2="1743.0" stroke="#333333" stroke-width="1.2" stroke-dasharray="7 4" marker-end="url(#m-hollow)"/>
+<line x1="186.8" y1="897.0" x2="197.5" y2="1743.0" stroke="#333333" stroke-width="1.2" stroke-dasharray="7 4" marker-end="url(#m-hollow)"/>
+<line x1="472.7" y1="919.0" x2="504.2" y2="1743.0" stroke="#333333" stroke-width="1.2" stroke-dasharray="7 4" marker-end="url(#m-hollow)"/>
+<line x1="621.0" y1="889.6" x2="319.0" y2="853.4" stroke="#333333" stroke-width="1.2" marker-end="url(#m-filled)"/>
+<line x1="905.0" y1="910.9" x2="319.0" y2="851.1" stroke="#333333" stroke-width="1.2" marker-end="url(#m-filled)"/>
+<line x1="1189.0" y1="938.2" x2="319.0" y2="850.8" stroke="#333333" stroke-width="1.2" marker-end="url(#m-filled)"/>
+<line x1="1473.0" y1="916.9" x2="1455.0" y2="921.1" stroke="#333333" stroke-width="1.2" marker-end="url(#m-filled)"/>
+<line x1="319.0" y1="1184.6" x2="1189.0" y2="982.4" stroke="#333333" stroke-width="1.2" marker-end="url(#m-filled)"/>
+<line x1="395.9" y1="1145.0" x2="226.6" y2="897.0" stroke="#333333" stroke-width="1.2" marker-end="url(#m-filled)"/>
+<line x1="636.7" y1="1145.0" x2="273.2" y2="897.0" stroke="#333333" stroke-width="1.2" marker-end="url(#m-filled)"/>
+<line x1="905.0" y1="1204.6" x2="302.5" y2="897.0" stroke="#333333" stroke-width="1.2" marker-end="url(#m-filled)"/>
+<line x1="1189.0" y1="1196.4" x2="319.0" y2="885.1" stroke="#333333" stroke-width="1.2" marker-end="url(#m-filled)"/>
+<line x1="337.0" y1="159.8" x2="319.0" y2="161.7" stroke="#666666" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#m-open)"/>
+<line x1="621.0" y1="204.1" x2="319.0" y2="183.9" stroke="#666666" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#m-open)"/>
+<line x1="625.4" y1="351.0" x2="319.0" y2="228.3" stroke="#666666" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#m-open)"/>
+<line x1="337.0" y1="466.4" x2="319.0" y2="462.1" stroke="#666666" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#m-open)"/>
+<line x1="665.2" y1="778.0" x2="572.0" y2="644.0" stroke="#555555" stroke-width="1.1" marker-start="url(#m-diamond)"/>
+<line x1="887.0" y1="914.4" x2="905.0" y2="915.6" stroke="#666666" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#m-open)"/>
+<line x1="649.9" y1="1033.0" x2="558.5" y2="1145.0" stroke="#666666" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#m-open)"/>
+<line x1="887.0" y1="902.5" x2="1473.0" y2="889.5" stroke="#666666" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#m-open)"/>
+<line x1="621.0" y1="978.1" x2="315.2" y2="1145.0" stroke="#666666" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#m-open)"/>
+<line x1="754.0" y1="1033.0" x2="754.0" y2="1145.0" stroke="#666666" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#m-open)"/>
+<line x1="852.7" y1="1033.0" x2="939.3" y2="1145.0" stroke="#666666" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#m-open)"/>
+<line x1="887.0" y1="984.8" x2="1189.0" y2="1164.7" stroke="#666666" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#m-open)"/>
+<line x1="754.0" y1="1033.0" x2="754.0" y2="1534.0" stroke="#666666" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#m-open)"/>
+<line x1="931.0" y1="778.0" x2="507.6" y2="198.0" stroke="#666666" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#m-open)"/>
+<line x1="979.5" y1="778.0" x2="801.1" y2="331.0" stroke="#666666" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#m-open)"/>
+<line x1="905.0" y1="915.6" x2="887.0" y2="914.4" stroke="#666666" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#m-open)"/>
+<line x1="905.0" y1="807.5" x2="276.9" y2="255.0" stroke="#666666" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#m-open)"/>
+<line x1="1189.0" y1="860.6" x2="303.0" y2="255.0" stroke="#666666" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#m-open)"/>
+<line x1="1189.0" y1="940.7" x2="887.0" y2="916.3" stroke="#666666" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#m-open)"/>
+<line x1="1189.0" y1="935.4" x2="603.0" y2="864.6" stroke="#666666" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#m-open)"/>
+<line x1="1473.0" y1="810.9" x2="844.7" y2="454.0" stroke="#666666" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#m-open)"/>
+<line x1="235.3" y1="1145.0" x2="718.0" y2="454.0" stroke="#666666" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#m-open)"/>
+<line x1="441.4" y1="1145.0" x2="207.1" y2="255.0" stroke="#666666" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#m-open)"/>
+<line x1="558.5" y1="1145.0" x2="649.9" y2="1033.0" stroke="#666666" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#m-open)"/>
+<line x1="754.0" y1="1145.0" x2="754.0" y2="1033.0" stroke="#666666" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#m-open)"/>
+<line x1="944.6" y1="1145.0" x2="577.4" y2="644.0" stroke="#666666" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#m-open)"/>
+<line x1="908.9" y1="1145.0" x2="267.0" y2="511.0" stroke="#555555" stroke-width="1.1" marker-start="url(#m-diamond)"/>
+<line x1="939.3" y1="1145.0" x2="852.7" y2="1033.0" stroke="#666666" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#m-open)"/>
+<line x1="1267.5" y1="1145.0" x2="819.0" y2="331.0" stroke="#666666" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#m-open)"/>
+<line x1="1216.8" y1="1145.0" x2="271.0" y2="255.0" stroke="#555555" stroke-width="1.1" marker-start="url(#m-diamond)"/>
+<line x1="1189.0" y1="1164.7" x2="887.0" y2="984.8" stroke="#666666" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#m-open)"/>
+<line x1="211.5" y1="1534.0" x2="643.9" y2="1033.0" stroke="#666666" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#m-open)"/>
+<line x1="482.7" y1="1534.0" x2="699.0" y2="1033.0" stroke="#666666" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#m-open)"/>
+<rect x="56" y="98" width="260" height="154" rx="10" fill="#D9EAD3" stroke="#2E6B27" stroke-width="1.5"/>
+<line x1="56" y1="132" x2="316" y2="132" stroke="#2E6B27" stroke-width="1"/>
+<text x="186.0" y="119.0" text-anchor="middle" font-size="13" font-weight="bold">Card</text>
+<text x="66" y="146" font-size="11" fill="#111">+ CardNumber: String</text>
+<text x="66" y="165" font-size="11" fill="#111">+ HolderName: String</text>
+<text x="66" y="184" font-size="11" fill="#111">+ Balance: decimal</text>
+<text x="66" y="203" font-size="11" fill="#111">+ PinCode: String</text>
+<line x1="56" y1="212" x2="316" y2="212" stroke="#999" stroke-width="0.8"/>
+<text x="66" y="224" font-size="11" fill="#111">+ IsValid: bool</text>
+<text x="66" y="243" font-size="11" fill="#111">+ ErrorMessage: String?</text>
+<rect x="340" y="98" width="260" height="97" rx="10" fill="#D9EAD3" stroke="#2E6B27" stroke-width="1.5"/>
+<line x1="340" y1="132" x2="600" y2="132" stroke="#2E6B27" stroke-width="1"/>
+<text x="470.0" y="119.0" text-anchor="middle" font-size="13" font-weight="bold">Computer</text>
+<text x="350" y="146" font-size="11" fill="#111">- filePath: String</text>
+<line x1="340" y1="155" x2="600" y2="155" stroke="#999" stroke-width="0.8"/>
+<text x="350" y="167" font-size="11" fill="#111">+ GetCardByNumber(cardNumber): Card?</text>
+<text x="350" y="186" font-size="11" fill="#111">- LoadFromExcel(): List&amp;lt;Card&amp;gt;</text>
+<rect x="624" y="98" width="260" height="230" rx="10" fill="#D9EAD3" stroke="#2E6B27" stroke-width="1.5"/>
+<line x1="624" y1="132" x2="884" y2="132" stroke="#2E6B27" stroke-width="1"/>
+<text x="754.0" y="119.0" text-anchor="middle" font-size="13" font-weight="bold">CardStorage</text>
+<text x="634" y="146" font-size="11" fill="#111">- cards: List&amp;lt;Card&amp;gt;</text>
+<text x="634" y="165" font-size="11" fill="#111">- filePath: String</text>
+<line x1="624" y1="174" x2="884" y2="174" stroke="#999" stroke-width="0.8"/>
+<text x="634" y="186" font-size="11" fill="#111">+ Cards: IEnumerable&amp;lt;Card&amp;gt;</text>
+<text x="634" y="205" font-size="11" fill="#111">+ Count: int</text>
+<text x="634" y="224" font-size="11" fill="#111">+ GetCardByNumber(cardNumber): Card?</text>
+<text x="634" y="243" font-size="11" fill="#111">+ AddCard(card): bool</text>
+<text x="634" y="262" font-size="11" fill="#111">+ RemoveCard(cardNumber): bool</text>
+<text x="634" y="281" font-size="11" fill="#111">+ Clear(): void</text>
+<text x="634" y="300" font-size="11" fill="#111">- LoadFromExcel(): void</text>
+<text x="634" y="319" font-size="11" fill="#111">- SaveToExcel(): void</text>
+<rect x="56" y="354" width="260" height="154" rx="10" fill="#D9EAD3" stroke="#2E6B27" stroke-width="1.5"/>
+<line x1="56" y1="388" x2="316" y2="388" stroke="#2E6B27" stroke-width="1"/>
+<text x="186.0" y="375.0" text-anchor="middle" font-size="13" font-weight="bold">Money</text>
+<text x="66" y="402" font-size="11" fill="#111">- amount: int</text>
+<text x="66" y="421" font-size="11" fill="#111">- count: int</text>
+<text x="66" y="440" font-size="11" fill="#111">+ PossibleAmounts: List&amp;lt;int&amp;gt;</text>
+<line x1="56" y1="449" x2="316" y2="449" stroke="#999" stroke-width="0.8"/>
+<text x="66" y="461" font-size="11" fill="#111">+ Amount: int</text>
+<text x="66" y="480" font-size="11" fill="#111">+ Count: int</text>
+<text x="66" y="499" font-size="11" fill="#111">+ Subtotal: int</text>
+<rect x="340" y="354" width="260" height="287" rx="10" fill="#D9EAD3" stroke="#2E6B27" stroke-width="1.5"/>
+<line x1="340" y1="388" x2="600" y2="388" stroke="#2E6B27" stroke-width="1"/>
+<text x="470.0" y="375.0" text-anchor="middle" font-size="13" font-weight="bold">MoneyStorage</text>
+<text x="350" y="402" font-size="11" fill="#111">- money: Dictionary&amp;lt;int,int&amp;gt;</text>
+<text x="350" y="421" font-size="11" fill="#111">- filePath: String</text>
+<line x1="340" y1="430" x2="600" y2="430" stroke="#999" stroke-width="0.8"/>
+<text x="350" y="442" font-size="11" fill="#111">+ Money: List&amp;lt;Money&amp;gt;</text>
+<text x="350" y="461" font-size="11" fill="#111">+ SumMoney(): int</text>
+<text x="350" y="480" font-size="11" fill="#111">+ GetCash(): int</text>
+<text x="350" y="499" font-size="11" fill="#111">+ ClearStorage(): int</text>
+<text x="350" y="518" font-size="11" fill="#111">+ TakeMoney(amount): int</text>
+<text x="350" y="537" font-size="11" fill="#111">+ ReloadFromExcel(): void</text>
+<text x="350" y="556" font-size="11" fill="#111">+ GetCountByNominal(nominal): int</text>
+<text x="350" y="575" font-size="11" fill="#111">+ AddMoney(nominal, count): void</text>
+<text x="350" y="594" font-size="11" fill="#111">+ RemoveMoney(nominal, count): bool</text>
+<text x="350" y="613" font-size="11" fill="#111">- LoadFromExcel(): void</text>
+<text x="350" y="632" font-size="11" fill="#111">- SaveToExcel(): void</text>
+<rect x="624" y="354" width="260" height="97" rx="10" fill="#D9EAD3" stroke="#2E6B27" stroke-width="1.5"/>
+<line x1="624" y1="388" x2="884" y2="388" stroke="#2E6B27" stroke-width="1"/>
+<text x="754.0" y="375.0" text-anchor="middle" font-size="13" font-weight="bold">Printer</text>
+<text x="634" y="402" font-size="11" fill="#111">- outputPath: String</text>
+<line x1="624" y1="411" x2="884" y2="411" stroke="#999" stroke-width="0.8"/>
+<text x="634" y="423" font-size="11" fill="#111">+ SaveWithdrawDoc(amount, card, date): String</text>
+<text x="634" y="442" font-size="11" fill="#111">+ SaveBalanceDoc(card, date): String</text>
+<rect x="56" y="781" width="260" height="113" rx="10" fill="#EAD1DC" stroke="#7A3E5C" stroke-width="1.5"/>
+<line x1="56" y1="831" x2="316" y2="831" stroke="#7A3E5C" stroke-width="1"/>
+<text x="186.0" y="802.0" text-anchor="middle" font-size="10" fill="#666" font-style="italic">«abstract»</text>
+<text x="186.0" y="818.0" text-anchor="middle" font-size="13" font-weight="bold" font-style="italic">BaseViewModel</text>
+<text x="66" y="845" font-size="11" fill="#111">+ PropertyChanged: Event</text>
+<line x1="56" y1="854" x2="316" y2="854" stroke="#999" stroke-width="0.8"/>
+<text x="66" y="866" font-size="11" fill="#111"># OnPropertyChanged(name): void</text>
+<text x="66" y="885" font-size="11" fill="#111"># SetProperty&amp;lt;T&amp;gt;(field, value, name): bool</text>
+<rect x="340" y="781" width="260" height="135" rx="10" fill="#EAD1DC" stroke="#7A3E5C" stroke-width="1.5"/>
+<line x1="340" y1="815" x2="600" y2="815" stroke="#7A3E5C" stroke-width="1"/>
+<text x="470.0" y="802.0" text-anchor="middle" font-size="13" font-weight="bold">SimpleCommand</text>
+<text x="350" y="829" font-size="11" fill="#111">- execute: Action</text>
+<text x="350" y="848" font-size="11" fill="#111">- canExecute: Func&amp;lt;bool&amp;gt;?</text>
+<line x1="340" y1="857" x2="600" y2="857" stroke="#999" stroke-width="0.8"/>
+<text x="350" y="869" font-size="11" fill="#111">+ CanExecute(parameter): bool</text>
+<text x="350" y="888" font-size="11" fill="#111">+ Execute(parameter): void</text>
+<text x="350" y="907" font-size="11" fill="#111">+ RaiseCanExecuteChanged(): void</text>
+<rect x="624" y="781" width="260" height="249" rx="10" fill="#EAD1DC" stroke="#7A3E5C" stroke-width="1.5"/>
+<line x1="624" y1="815" x2="884" y2="815" stroke="#7A3E5C" stroke-width="1"/>
+<text x="754.0" y="802.0" text-anchor="middle" font-size="13" font-weight="bold">AppViewModel</text>
+<text x="634" y="829" font-size="11" fill="#111">- currentView: object</text>
+<text x="634" y="848" font-size="11" fill="#111">+ MoneyStorage: MoneyStorage</text>
+<line x1="624" y1="857" x2="884" y2="857" stroke="#999" stroke-width="0.8"/>
+<text x="634" y="869" font-size="11" fill="#111">+ CurrentView: object</text>
+<text x="634" y="888" font-size="11" fill="#111">+ ShowCardEntry(): void</text>
+<text x="634" y="907" font-size="11" fill="#111">+ ShowMainMenu(card): void</text>
+<text x="634" y="926" font-size="11" fill="#111">+ ShowGetForm(card): void</text>
+<text x="634" y="945" font-size="11" fill="#111">+ ShowShowForm(card): void</text>
+<text x="634" y="964" font-size="11" fill="#111">+ ShowServiceView(): void</text>
+<text x="634" y="983" font-size="11" fill="#111">+ ShowMoneyStorage(): void</text>
+<text x="634" y="1002" font-size="11" fill="#111">+ ShowCardStorage(): void</text>
+<text x="634" y="1021" font-size="11" fill="#111">+ ExitApp(): void</text>
+<rect x="908" y="781" width="260" height="287" rx="10" fill="#EAD1DC" stroke="#7A3E5C" stroke-width="1.5"/>
+<line x1="908" y1="815" x2="1168" y2="815" stroke="#7A3E5C" stroke-width="1"/>
+<text x="1038.0" y="802.0" text-anchor="middle" font-size="13" font-weight="bold">CardEntryViewModel</text>
+<text x="918" y="829" font-size="11" fill="#111">- computer: Computer</text>
+<text x="918" y="848" font-size="11" fill="#111">- cardStorage: CardStorage</text>
+<text x="918" y="867" font-size="11" fill="#111">- appViewModel: AppViewModel</text>
+<text x="918" y="886" font-size="11" fill="#111">- failedAttempts: int</text>
+<line x1="908" y1="895" x2="1168" y2="895" stroke="#999" stroke-width="0.8"/>
+<text x="918" y="907" font-size="11" fill="#111">+ CardNumber: String</text>
+<text x="918" y="926" font-size="11" fill="#111">+ PinCode: String</text>
+<text x="918" y="945" font-size="11" fill="#111">+ StatusText: String</text>
+<text x="918" y="964" font-size="11" fill="#111">+ ErrorText: String</text>
+<text x="918" y="983" font-size="11" fill="#111">+ ShowError: bool</text>
+<text x="918" y="1002" font-size="11" fill="#111">+ CanLogin: bool</text>
+<text x="918" y="1021" font-size="11" fill="#111">+ LoginCommand: ICommand</text>
+<text x="918" y="1040" font-size="11" fill="#111">- ExecuteLogin(): void</text>
+<text x="918" y="1059" font-size="11" fill="#111">- UpdateStatus(): void</text>
+<rect x="1192" y="781" width="260" height="341" rx="10" fill="#EAD1DC" stroke="#7A3E5C" stroke-width="1.5"/>
+<line x1="1192" y1="831" x2="1452" y2="831" stroke="#7A3E5C" stroke-width="1"/>
+<text x="1322.0" y="802.0" text-anchor="middle" font-size="10" fill="#666" font-style="italic">«abstract»</text>
+<text x="1322.0" y="818.0" text-anchor="middle" font-size="13" font-weight="bold" font-style="italic">CardFormViewModel</text>
+<text x="1202" y="845" font-size="11" fill="#111"># card: Card</text>
+<text x="1202" y="864" font-size="11" fill="#111"># appViewModel: AppViewModel</text>
+<line x1="1192" y1="873" x2="1452" y2="873" stroke="#999" stroke-width="0.8"/>
+<text x="1202" y="885" font-size="11" fill="#111">+ CardNumber: String</text>
+<text x="1202" y="904" font-size="11" fill="#111">+ MaskedCardNumber: String</text>
+<text x="1202" y="923" font-size="11" fill="#111">+ HolderName: String</text>
+<text x="1202" y="942" font-size="11" fill="#111">+ Balance: decimal</text>
+<text x="1202" y="961" font-size="11" fill="#111">+ BackCommand: ICommand</text>
+<text x="1202" y="980" font-size="11" fill="#111">+ ActionCommand: ICommand</text>
+<text x="1202" y="999" font-size="11" fill="#111">+ ActionButtonText: String</text>
+<text x="1202" y="1018" font-size="11" fill="#111">+ CanExecuteAction: bool</text>
+<text x="1202" y="1037" font-size="11" fill="#111">+ PrintReceipt: bool</text>
+<text x="1202" y="1056" font-size="11" fill="#111">+ MessageText: String</text>
+<text x="1202" y="1075" font-size="11" fill="#111"># ExecuteAction(): void</text>
+<text x="1202" y="1094" font-size="11" fill="#111"># OnPrintReceipt(): void</text>
+<text x="1202" y="1113" font-size="11" fill="#111"># ShowMessage(text): void</text>
+<rect x="1476" y="781" width="260" height="211" rx="10" fill="#EAD1DC" stroke="#7A3E5C" stroke-width="1.5"/>
+<line x1="1476" y1="815" x2="1736" y2="815" stroke="#7A3E5C" stroke-width="1"/>
+<text x="1606.0" y="802.0" text-anchor="middle" font-size="13" font-weight="bold">GetFormViewModel</text>
+<text x="1486" y="829" font-size="11" fill="#111">- printer: Printer</text>
+<text x="1486" y="848" font-size="11" fill="#111">- appViewModel: AppViewModel</text>
+<text x="1486" y="867" font-size="11" fill="#111">- withdrawAmount: String</text>
+<line x1="1476" y1="876" x2="1736" y2="876" stroke="#999" stroke-width="0.8"/>
+<text x="1486" y="888" font-size="11" fill="#111">+ WithdrawAmount: String</text>
+<text x="1486" y="907" font-size="11" fill="#111">+ CanWithdraw: bool</text>
+<text x="1486" y="926" font-size="11" fill="#111">+ ActionButtonText: String</text>
+<text x="1486" y="945" font-size="11" fill="#111">+ CanExecuteAction: bool</text>
+<text x="1486" y="964" font-size="11" fill="#111"># ExecuteAction(): void</text>
+<text x="1486" y="983" font-size="11" fill="#111"># OnPrintReceipt(): void</text>
+<rect x="56" y="1148" width="260" height="135" rx="10" fill="#EAD1DC" stroke="#7A3E5C" stroke-width="1.5"/>
+<line x1="56" y1="1182" x2="316" y2="1182" stroke="#7A3E5C" stroke-width="1"/>
+<text x="186.0" y="1169.0" text-anchor="middle" font-size="13" font-weight="bold">ShowFormViewModel</text>
+<text x="66" y="1196" font-size="11" fill="#111">- printer: Printer</text>
+<line x1="56" y1="1205" x2="316" y2="1205" stroke="#999" stroke-width="0.8"/>
+<text x="66" y="1217" font-size="11" fill="#111">+ ActionButtonText: String</text>
+<text x="66" y="1236" font-size="11" fill="#111">+ CanExecuteAction: bool</text>
+<text x="66" y="1255" font-size="11" fill="#111"># ExecuteAction(): void</text>
+<text x="66" y="1274" font-size="11" fill="#111"># OnPrintReceipt(): void</text>
+<rect x="340" y="1148" width="260" height="211" rx="10" fill="#EAD1DC" stroke="#7A3E5C" stroke-width="1.5"/>
+<line x1="340" y1="1182" x2="600" y2="1182" stroke="#7A3E5C" stroke-width="1"/>
+<text x="470.0" y="1169.0" text-anchor="middle" font-size="13" font-weight="bold">MainMenuViewModel</text>
+<text x="350" y="1196" font-size="11" fill="#111">- card: Card</text>
+<text x="350" y="1215" font-size="11" fill="#111">- appViewModel: AppViewModel</text>
+<line x1="340" y1="1224" x2="600" y2="1224" stroke="#999" stroke-width="0.8"/>
+<text x="350" y="1236" font-size="11" fill="#111">+ CardNumber: String</text>
+<text x="350" y="1255" font-size="11" fill="#111">+ MaskedCardNumber: String</text>
+<text x="350" y="1274" font-size="11" fill="#111">+ HolderName: String</text>
+<text x="350" y="1293" font-size="11" fill="#111">+ Balance: decimal</text>
+<text x="350" y="1312" font-size="11" fill="#111">+ ShowCommand: ICommand</text>
+<text x="350" y="1331" font-size="11" fill="#111">+ GetCommand: ICommand</text>
+<text x="350" y="1350" font-size="11" fill="#111">+ ExitCommand: ICommand</text>
+<rect x="624" y="1148" width="260" height="154" rx="10" fill="#EAD1DC" stroke="#7A3E5C" stroke-width="1.5"/>
+<line x1="624" y1="1182" x2="884" y2="1182" stroke="#7A3E5C" stroke-width="1"/>
+<text x="754.0" y="1169.0" text-anchor="middle" font-size="13" font-weight="bold">ServiceViewModel</text>
+<text x="634" y="1196" font-size="11" fill="#111">- appViewModel: AppViewModel</text>
+<text x="634" y="1215" font-size="11" fill="#111">- card: Card</text>
+<line x1="624" y1="1224" x2="884" y2="1224" stroke="#999" stroke-width="0.8"/>
+<text x="634" y="1236" font-size="11" fill="#111">+ StatusText: String</text>
+<text x="634" y="1255" font-size="11" fill="#111">+ BackCommand: ICommand</text>
+<text x="634" y="1274" font-size="11" fill="#111">+ MoneyStorageCommand: ICommand</text>
+<text x="634" y="1293" font-size="11" fill="#111">+ CardStorageCommand: ICommand</text>
+<rect x="908" y="1148" width="260" height="249" rx="10" fill="#EAD1DC" stroke="#7A3E5C" stroke-width="1.5"/>
+<line x1="908" y1="1182" x2="1168" y2="1182" stroke="#7A3E5C" stroke-width="1"/>
+<text x="1038.0" y="1169.0" text-anchor="middle" font-size="13" font-weight="bold">MoneyStorageViewModel</text>
+<text x="918" y="1196" font-size="11" fill="#111">- moneyStorage: MoneyStorage</text>
+<text x="918" y="1215" font-size="11" fill="#111">- appViewModel: AppViewModel</text>
+<line x1="908" y1="1224" x2="1168" y2="1224" stroke="#999" stroke-width="0.8"/>
+<text x="918" y="1236" font-size="11" fill="#111">+ MoneyEntries: ObservableCollection&amp;lt;Money&amp;gt;</text>
+<text x="918" y="1255" font-size="11" fill="#111">+ TotalText: String</text>
+<text x="918" y="1274" font-size="11" fill="#111">+ StatusText: String</text>
+<text x="918" y="1293" font-size="11" fill="#111">+ StatusVisibility: Visibility</text>
+<text x="918" y="1312" font-size="11" fill="#111">+ BackCommand: ICommand</text>
+<text x="918" y="1331" font-size="11" fill="#111">+ LoadAllCommand: ICommand</text>
+<text x="918" y="1350" font-size="11" fill="#111">+ UnloadAllCommand: ICommand</text>
+<text x="918" y="1369" font-size="11" fill="#111">+ ClearCommand: ICommand</text>
+<text x="918" y="1388" font-size="11" fill="#111">- ReloadFromExcel(): void</text>
+<rect x="1192" y="1148" width="260" height="192" rx="10" fill="#EAD1DC" stroke="#7A3E5C" stroke-width="1.5"/>
+<line x1="1192" y1="1182" x2="1452" y2="1182" stroke="#7A3E5C" stroke-width="1"/>
+<text x="1322.0" y="1169.0" text-anchor="middle" font-size="13" font-weight="bold">CardStorageViewModel</text>
+<text x="1202" y="1196" font-size="11" fill="#111">- cardStorage: CardStorage</text>
+<text x="1202" y="1215" font-size="11" fill="#111">- appViewModel: AppViewModel</text>
+<line x1="1192" y1="1224" x2="1452" y2="1224" stroke="#999" stroke-width="0.8"/>
+<text x="1202" y="1236" font-size="11" fill="#111">+ Cards: ObservableCollection&amp;lt;Card&amp;gt;</text>
+<text x="1202" y="1255" font-size="11" fill="#111">+ CountText: String</text>
+<text x="1202" y="1274" font-size="11" fill="#111">+ StatusText: String</text>
+<text x="1202" y="1293" font-size="11" fill="#111">+ StatusVisibility: Visibility</text>
+<text x="1202" y="1312" font-size="11" fill="#111">+ BackCommand: ICommand</text>
+<text x="1202" y="1331" font-size="11" fill="#111">+ ClearCommand: ICommand</text>
+<rect x="56" y="1537" width="260" height="53" rx="10" fill="#DDEBF7" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="56" y1="1571" x2="316" y2="1571" stroke="#1F4E79" stroke-width="1"/>
+<text x="186.0" y="1558.0" text-anchor="middle" font-size="13" font-weight="bold">MainWindow</text>
+<text x="66" y="1585" font-size="11" fill="#111">+ обработчик клавиши S → ShowServiceView()</text>
+<rect x="340" y="1537" width="260" height="53" rx="10" fill="#DDEBF7" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="340" y1="1571" x2="600" y2="1571" stroke="#1F4E79" stroke-width="1"/>
+<text x="470.0" y="1558.0" text-anchor="middle" font-size="13" font-weight="bold">App</text>
+<text x="350" y="1585" font-size="11" fill="#111">+ OnStartup(e): void</text>
+<rect x="624" y="1537" width="260" height="69" rx="10" fill="#DDEBF7" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="624" y1="1587" x2="884" y2="1587" stroke="#1F4E79" stroke-width="1"/>
+<text x="754.0" y="1566.0" text-anchor="middle" font-size="13" font-weight="bold">Log</text>
+<text x="634" y="1601" font-size="11" fill="#111">+ Write(msg): void</text>
+<rect x="56" y="1746" width="284" height="69" rx="10" fill="#ffffff" stroke="#7F6000" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="56" y1="1796" x2="340" y2="1796" stroke="#7F6000" stroke-width="1"/>
+<text x="198.0" y="1767.0" text-anchor="middle" font-size="10" fill="#666" font-style="italic">«interface»</text>
+<text x="198.0" y="1783.0" text-anchor="middle" font-size="13" font-weight="bold" font-style="italic">INotifyPropertyChanged</text>
+<text x="66" y="1810" font-size="11" fill="#111">+ PropertyChanged: Event</text>
+<rect x="364" y="1746" width="284" height="88" rx="10" fill="#ffffff" stroke="#7F6000" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="364" y1="1796" x2="648" y2="1796" stroke="#7F6000" stroke-width="1"/>
+<text x="506.0" y="1767.0" text-anchor="middle" font-size="10" fill="#666" font-style="italic">«interface»</text>
+<text x="506.0" y="1783.0" text-anchor="middle" font-size="13" font-weight="bold" font-style="italic">ICommand</text>
+<text x="374" y="1810" font-size="11" fill="#111">+ CanExecute(parameter): bool</text>
+<text x="374" y="1829" font-size="11" fill="#111">+ Execute(parameter): void</text>
+</svg>
