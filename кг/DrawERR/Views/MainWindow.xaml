@@ -19,15 +19,16 @@
         <local:ProjectXConverter x:Key="ProjectXConverter"/>
         <local:ProjectYConverter x:Key="ProjectYConverter"/>
 
-        <DataTemplate x:Key="ShapeTemplate">
+        <!-- Листовая фигура -->
+        <DataTemplate DataType="{x:Type local:ShapeViewModel}">
             <Canvas>
-                <!-- Прозрачная подложка для клика по фигуре -->
+                <!-- Прозрачная подложка для клика по фигуре (у вложенных в группу — неактивна) -->
                 <Rectangle Fill="Transparent"
                            Width="{Binding Bounds.Width}"
                            Height="{Binding Bounds.Height}"
                            Canvas.Left="{Binding Bounds.X}"
                            Canvas.Top="{Binding Bounds.Y}"
-                           IsHitTestVisible="True"
+                           IsHitTestVisible="{Binding IsSelectableInCanvas}"
                            local:FigureSelectionBehavior.IsSelectable="True"/>
 
                 <!-- Линии -->
@@ -101,95 +102,24 @@
             </Canvas>
         </DataTemplate>
 
-        <DataTemplate x:Key="GroupTemplate">
-            <Canvas Width="{Binding Bounds.Width}" Height="{Binding Bounds.Height}">
-                <!-- Отображаем дочерние фигуры -->
-                <ItemsControl ItemsSource="{Binding ChildShapes}" IsHitTestVisible="False">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate><Canvas/></ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Canvas Width="{Binding Bounds.Width}" Height="{Binding Bounds.Height}">
-                                <!-- Линии -->
-                                <ItemsControl ItemsSource="{Binding Lines}" IsHitTestVisible="False">
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate><Canvas/></ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-                                    <ItemsControl.ItemContainerStyle>
-                                        <Style TargetType="ContentPresenter">
-                                            <Setter Property="Canvas.Left" Value="{Binding X}"/>
-                                            <Setter Property="Canvas.Top" Value="{Binding Y}"/>
-                                        </Style>
-                                    </ItemsControl.ItemContainerStyle>
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <Polyline Stroke="{Binding Stroke}"
-                                                      StrokeThickness="{Binding StrokeThickness}"
-                                                      StrokeLineJoin="Round"
-                                                      Points="{Binding Points}"
-                                                      Fill="Transparent"/>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-
-                                <!-- Точки -->
-                                <ItemsControl ItemsSource="{Binding PointViewModels}">
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate><Canvas/></ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-                                    <ItemsControl.ItemContainerStyle>
-                                        <Style TargetType="ContentPresenter">
-                                            <Setter Property="Canvas.Left">
-                                                <Setter.Value>
-                                                    <MultiBinding Converter="{StaticResource ProjectXConverter}">
-                                                        <Binding Path="X"/>
-                                                        <Binding Path="DataContext.Bounds.X" RelativeSource="{RelativeSource AncestorType=ItemsControl}"/>
-                                                        <Binding Path="Z"/>
-                                                    </MultiBinding>
-                                                </Setter.Value>
-                                            </Setter>
-                                            <Setter Property="Canvas.Top">
-                                                <Setter.Value>
-                                                    <MultiBinding Converter="{StaticResource ProjectYConverter}">
-                                                        <Binding Path="Y"/>
-                                                        <Binding Path="DataContext.Bounds.Y" RelativeSource="{RelativeSource AncestorType=ItemsControl}"/>
-                                                        <Binding Path="Z"/>
-                                                    </MultiBinding>
-                                                </Setter.Value>
-                                            </Setter>
-                                        </Style>
-                                    </ItemsControl.ItemContainerStyle>
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <Canvas>
-                                                <Ellipse Fill="Transparent"
-                                                          Width="24" Height="24"
-                                                          Margin="-12,-12,0,0"
-                                                          IsHitTestVisible="True"
-                                                          local:VertexSelectionBehavior.IsSelectable="True"/>
-                                                <Ellipse Fill="{Binding Fill}"
-                                                          Width="16" Height="16"
-                                                          Margin="-8,-8,0,0"
-                                                          Stroke="White" StrokeThickness="1.5"
-                                                          local:VertexSelectionBehavior.IsSelectable="True"/>
-                                            </Canvas>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </Canvas>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-
-                <!-- Прозрачная подложка для клика по группе (всегда сверху) -->
+        <!-- Группа: может содержать и фигуры, и вложенные группы -->
+        <DataTemplate DataType="{x:Type local:GroupViewModel}">
+            <Canvas>
+                <!-- Прозрачная подложка для клика по группе (позади точек, чтобы точки оставались кликабельными) -->
                 <Rectangle Fill="Transparent"
                            Width="{Binding Bounds.Width}"
                            Height="{Binding Bounds.Height}"
                            Canvas.Left="{Binding Bounds.X}"
                            Canvas.Top="{Binding Bounds.Y}"
-                           IsHitTestVisible="True"
+                           IsHitTestVisible="{Binding IsSelectableInCanvas}"
                            local:FigureSelectionBehavior.IsSelectable="True"/>
+
+                <!-- Дочерние элементы: фигуры и вложенные группы (шаблон выбирается по типу) -->
+                <ItemsControl ItemsSource="{Binding Children}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><Canvas/></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
             </Canvas>
         </DataTemplate>
     </Window.Resources>
@@ -271,17 +201,15 @@
                                       Command="{Binding DeselectAllCommand}"/>
                     </Canvas.InputBindings>
                     
-                    <!-- Отображаем фигуры -->
-                    <ItemsControl ItemsSource="{Binding Shapes}"
-                                  ItemTemplate="{StaticResource ShapeTemplate}">
+                    <!-- Отображаем фигуры (шаблон выбирается по типу) -->
+                    <ItemsControl ItemsSource="{Binding Shapes}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate><Canvas/></ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
                     </ItemsControl>
                     
-                    <!-- Отображаем группы -->
-                    <ItemsControl ItemsSource="{Binding Groups}"
-                                  ItemTemplate="{StaticResource GroupTemplate}">
+                    <!-- Отображаем группы (вложенность отрисовывается рекурсивно) -->
+                    <ItemsControl ItemsSource="{Binding Groups}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate><Canvas/></ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
@@ -461,7 +389,7 @@
                                 Visibility="{Binding SelectedGroup, Converter={StaticResource BoolToVisibility}}">
                             <StackPanel Margin="10">
                                 <TextBlock Text="Группа" FontWeight="Bold" Margin="0,0,0,5"/>
-                                <TextBlock Text="{Binding SelectedGroup.ChildShapes.Count, StringFormat='Фигур: {0}'}" Margin="0,3"/>
+                                <TextBlock Text="{Binding SelectedGroup.Children.Count, StringFormat='Фигур: {0}'}" Margin="0,3"/>
                             </StackPanel>
                         </Border>
                     </StackPanel>

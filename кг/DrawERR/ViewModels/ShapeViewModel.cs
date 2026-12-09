@@ -1,5 +1,6 @@
 ﻿using DrawERR.Models;
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
@@ -9,21 +10,75 @@ using System.Windows.Media;
 
 namespace DrawERR.ViewModels
 {
-    public class ShapeViewModel : INotifyPropertyChanged
+    // Общая база для любой фигуры на холсте: листовой фигуры или группы
+    public abstract class FigureViewModel : INotifyPropertyChanged
     {
-        private ShapeItem _model;
-        private bool _isSelected;
-        private int _selectedPointIndex = -1;
-
-        public ShapeViewModel(ShapeItem model)
+        protected FigureViewModel(ShapeItem model)
         {
-            _model = model;
+            Model = model;
         }
 
-        public ShapeItem Shape => _model;
+        public ShapeItem Model { get; }
+        public string Id => Model.Id;
 
-        public string Id => _model.Id;
-        public ShapeType Type => _model.Type;
+        private bool _isSelected;
+
+        public bool IsSelected
+        {
+            get => _isSelected;
+            set
+            {
+                if (_isSelected == value) return;
+                _isSelected = value;
+                Model.IsSelected = value;
+                OnPropertyChanged();
+            }
+        }
+
+        // Можно ли выделить фигуру кликом по её подложке.
+        // У фигур, вложенных в группу, — false: клик выделяет группу, а не элемент.
+        private bool _isSelectableInCanvas = true;
+
+        public bool IsSelectableInCanvas
+        {
+            get => _isSelectableInCanvas;
+            set
+            {
+                if (_isSelectableInCanvas == value) return;
+                _isSelectableInCanvas = value;
+                OnPropertyChanged();
+            }
+        }
+
+        public abstract Rect Bounds { get; }
+        public abstract string DisplayName { get; }
+
+        // Все точки фигуры рекурсивно (для трансформаций)
+        public abstract IEnumerable<PointViewModel> Points { get; }
+
+        // Все листовые фигуры (для поиска точки, примагничивания и т.п.)
+        public abstract IEnumerable<ShapeViewModel> LeafShapes { get; }
+
+        public abstract void Initialize();
+
+        public event PropertyChangedEventHandler PropertyChanged;
+
+        protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+    }
+
+    public class ShapeViewModel : FigureViewModel
+    {
+        private int _selectedPointIndex = -1;
+
+        public ShapeViewModel(ShapeItem model) : base(model)
+        {
+        }
+
+        public ShapeItem Shape => Model;
+        public ShapeType Type => Model.Type;
 
         // Коллекция точек с координатами для привязки
         public ObservableCollection<PointViewModel> PointViewModels { get; } = new ObservableCollection<PointViewModel>();
@@ -31,13 +86,36 @@ namespace DrawERR.ViewModels
         // Коллекция линий с координатами для рисования
         public ObservableCollection<LineInfo> Lines { get; } = new ObservableCollection<LineInfo>();
 
+        public override IEnumerable<PointViewModel> Points => PointViewModels;
+
+        public override IEnumerable<ShapeViewModel> LeafShapes
+        {
+            get { yield return this; }
+        }
+
+        public override Rect Bounds => Model.GetBounds();
+
+        public override string DisplayName
+        {
+            get
+            {
+                return Type switch
+                {
+                    ShapeType.Point => $"Точка",
+                    ShapeType.Line => $"Прямая ({Model.Points.Count} точек)",
+                    ShapeType.Triangle => $"Треугольник ({Model.Points.Count} точек)",
+                    _ => $"{Type}"
+                };
+            }
+        }
+
         // Инициализация ViewModel из модели
-        public void Initialize()
+        public override void Initialize()
         {
             PointViewModels.Clear();
             Lines.Clear();
 
-            foreach (var pt in _model.Points)
+            foreach (var pt in Model.Points)
             {
                 var vm = new PointViewModel(pt);
                 vm.PropertyChanged += (s, e) => NotifyChanged();
@@ -89,9 +167,9 @@ namespace DrawERR.ViewModels
         private void NotifyChanged()
         {
             Lines.Clear();
-            for (int i = 0; i < _model.Lines.Count; i++)
+            for (int i = 0; i < Model.Lines.Count; i++)
             {
-                var lineDef = _model.Lines[i];
+                var lineDef = Model.Lines[i];
                 if (lineDef.FromIndex < PointViewModels.Count && lineDef.ToIndex < PointViewModels.Count)
                 {
                     var p1 = PointViewModels[lineDef.FromIndex];
@@ -106,42 +184,6 @@ namespace DrawERR.ViewModels
             }
             OnPropertyChanged(nameof(Lines));
             OnPropertyChanged(nameof(Bounds));
-        }
-
-        public bool IsSelected
-        {
-            get => _isSelected;
-            set
-            {
-                _isSelected = value;
-                _model.IsSelected = value;
-                OnPropertyChanged();
-            }
-        }
-
-        public Rect Bounds => _model.GetBounds();
-
-        public string DisplayName
-        {
-            get
-            {
-                return Type switch
-                {
-                    ShapeType.Point => $"Точка",
-                    ShapeType.Line => $"Прямая ({_model.Points.Count} точек)",
-                    ShapeType.Triangle => $"Треугольник ({_model.Points.Count} точек)",
-                    _ => $"{Type}"
-                };
-            }
-        }
-
-        private int PointsCount => _model.Points.Count;
-
-        public event PropertyChangedEventHandler PropertyChanged;
-
-        protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
-        {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 
@@ -221,79 +263,71 @@ namespace DrawERR.ViewModels
         public double StrokeThickness { get; set; }
     }
 
-    // ViewModel группы фигур
-    public class GroupViewModel : INotifyPropertyChanged
+    // ViewModel группы фигур. Может содержать как обычные фигуры, так и другие группы.
+    public class GroupViewModel : FigureViewModel
     {
-        private GroupModel _model;
-        private bool _isSelected;
-
-        public GroupViewModel(GroupModel model)
+        public GroupViewModel(GroupModel model) : base(model)
         {
-            _model = model;
         }
 
-        // Конструктор с готовыми ShapeViewModel
-        public GroupViewModel(GroupModel model, IEnumerable<ShapeViewModel> childViewModels)
+        // Конструктор с готовыми дочерними ViewModel (используется при группировке)
+        public GroupViewModel(GroupModel model, IEnumerable<FigureViewModel> childViewModels) : base(model)
         {
-            _model = model;
             foreach (var childVm in childViewModels)
-            {
-                ChildShapes.Add(childVm);
-                foreach (var pt in childVm.PointViewModels)
-                    PointViewModels.Add(pt);
-            }
+                AttachChild(childVm);
         }
 
-        public GroupModel Group => _model;
-        public string Id => _model.Id;
+        public GroupModel Group => (GroupModel)Model;
 
-        // Коллекция точек всех фигур внутри группы
-        public ObservableCollection<PointViewModel> PointViewModels { get; } = new ObservableCollection<PointViewModel>();
+        // Дочерние элементы: фигуры и вложенные группы
+        public ObservableCollection<FigureViewModel> Children { get; } = new ObservableCollection<FigureViewModel>();
 
-        // Коллекция ShapeViewModel дочерних фигур
-        public ObservableCollection<ShapeViewModel> ChildShapes { get; } = new ObservableCollection<ShapeViewModel>();
+        public override IEnumerable<PointViewModel> Points => Children.SelectMany(c => c.Points);
 
-        // Инициализация ViewModel из модели (для загрузки из файла)
-        public void Initialize()
+        public override IEnumerable<ShapeViewModel> LeafShapes => Children.SelectMany(c => c.LeafShapes);
+
+        public override Rect Bounds => Model.GetBounds();
+
+        public override string DisplayName => $"Группа ({Children.Count} фигур)";
+
+        private void AttachChild(FigureViewModel childVm)
         {
-            PointViewModels.Clear();
-            ChildShapes.Clear();
-
-            foreach (var child in _model.Children)
-            {
-                // Если это ShapeItem, создаём ShapeViewModel
-                if (child is not GroupModel)
-                {
-                    var shapeVm = new ShapeViewModel(child);
-                    shapeVm.Initialize();
-                    ChildShapes.Add(shapeVm);
-
-                    foreach (var pt in shapeVm.PointViewModels)
-                        PointViewModels.Add(pt);
-                }
-            }
+            childVm.PropertyChanged += Child_PropertyChanged;
+            childVm.IsSelectableInCanvas = false;
+            Children.Add(childVm);
         }
 
-        public bool IsSelected
+        private void Child_PropertyChanged(object sender, PropertyChangedEventArgs e)
         {
-            get => _isSelected;
-            set
-            {
-                _isSelected = value;
-                _model.IsSelected = value;
-                OnPropertyChanged();
-            }
+            // При перемещении точки меняются границы группы и её проекция
+            if (e.PropertyName == nameof(Bounds))
+                OnPropertyChanged(nameof(Bounds));
         }
 
-        public Rect Bounds => _model.GetBounds();
-
-        public string DisplayName => $"Группа ({ChildShapes.Count} фигур)";
-
-        public event PropertyChangedEventHandler PropertyChanged;
-
-        protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
+        // Отвязывает дочерние элементы (используется при разгруппировке)
+        public void DetachChildren()
         {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            foreach (var child in Children)
+                child.PropertyChanged -= Child_PropertyChanged;
+            Children.Clear();
+        }
+
+        // Инициализация ViewModel из модели (в том числе для загрузки из файла и вложенных групп)
+        public override void Initialize()
+        {
+            foreach (var child in Children.ToList())
+                child.PropertyChanged -= Child_PropertyChanged;
+            Children.Clear();
+
+            foreach (var childModel in Group.Children)
+            {
+                FigureViewModel childVm = childModel is GroupModel nested
+                    ? new GroupViewModel(nested)
+                    : new ShapeViewModel(childModel);
+
+                childVm.Initialize();
+                AttachChild(childVm);
+            }
         }
     }
 }

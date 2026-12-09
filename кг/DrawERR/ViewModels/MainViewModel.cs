@@ -18,7 +18,7 @@ namespace DrawERR.ViewModels
     {
         private readonly ObservableCollection<ShapeViewModel> _shapes;
         private readonly ObservableCollection<GroupViewModel> _groups;
-        private readonly ObservableCollection<ShapeViewModel> _selectedShapes;
+        private readonly ObservableCollection<FigureViewModel> _selectedFigures;
         private ShapeViewModel _selectedShape;
         private GroupViewModel _selectedGroup;
         private ShapeType _selectedShapeType;
@@ -37,40 +37,40 @@ namespace DrawERR.ViewModels
         {
             _shapes = new ObservableCollection<ShapeViewModel>();
             _groups = new ObservableCollection<GroupViewModel>();
-            _selectedShapes = new ObservableCollection<ShapeViewModel>();
+            _selectedFigures = new ObservableCollection<FigureViewModel>();
             _selectedShapeType = ShapeType.Point;
 
             AddShapeCommand = new RelayCommand(AddShape);
-            DeleteShapeCommand = new RelayCommand(DeleteShape, param => _selectedShapes.Count > 0);
+            DeleteShapeCommand = new RelayCommand(DeleteFigure, param => _selectedFigures.Count > 0);
             SaveCommand = new RelayCommand(Save);
             LoadCommand = new RelayCommand(Load);
             ClearCommand = new RelayCommand(Clear);
-            ToggleSelectionCommand = new RelayCommand<ShapeViewModel>(ToggleShapeSelection);
+            ToggleSelectionCommand = new RelayCommand<FigureViewModel>(ToggleShapeSelection);
 
-            MoveLeftCommand = new RelayCommand(MoveLeft, param => _selectedShapes.Count > 0);
-            MoveRightCommand = new RelayCommand(MoveRight, param => _selectedShapes.Count > 0);
-            MoveUpCommand = new RelayCommand(MoveUp, param => _selectedShapes.Count > 0);
-            MoveDownCommand = new RelayCommand(MoveDown, param => _selectedShapes.Count > 0);
-            RotateLeftCommand = new RelayCommand(RotateLeft, param => _selectedShapes.Count > 0);
-            RotateRightCommand = new RelayCommand(RotateRight, param => _selectedShapes.Count > 0);
-            ScaleUpCommand = new RelayCommand(ScaleUp, param => _selectedShapes.Count > 0);
-            ScaleDownCommand = new RelayCommand(ScaleDown, param => _selectedShapes.Count > 0);
-            MirrorXCommand = new RelayCommand(MirrorX, param => _selectedShapes.Count > 0);
-            MirrorYCommand = new RelayCommand(MirrorY, param => _selectedShapes.Count > 0);
-            ShearXCommand = new RelayCommand(ShearX, param => _selectedShapes.Count > 0);
-            ShearYCommand = new RelayCommand(ShearY, param => _selectedShapes.Count > 0);
-            GroupCommand = new RelayCommand(Group, param => _selectedShapes.Count >= 2);
+            MoveLeftCommand = new RelayCommand(MoveLeft, param => _selectedFigures.Count > 0);
+            MoveRightCommand = new RelayCommand(MoveRight, param => _selectedFigures.Count > 0);
+            MoveUpCommand = new RelayCommand(MoveUp, param => _selectedFigures.Count > 0);
+            MoveDownCommand = new RelayCommand(MoveDown, param => _selectedFigures.Count > 0);
+            RotateLeftCommand = new RelayCommand(RotateLeft, param => _selectedFigures.Count > 0);
+            RotateRightCommand = new RelayCommand(RotateRight, param => _selectedFigures.Count > 0);
+            ScaleUpCommand = new RelayCommand(ScaleUp, param => _selectedFigures.Count > 0);
+            ScaleDownCommand = new RelayCommand(ScaleDown, param => _selectedFigures.Count > 0);
+            MirrorXCommand = new RelayCommand(MirrorX, param => _selectedFigures.Count > 0);
+            MirrorYCommand = new RelayCommand(MirrorY, param => _selectedFigures.Count > 0);
+            ShearXCommand = new RelayCommand(ShearX, param => _selectedFigures.Count > 0);
+            ShearYCommand = new RelayCommand(ShearY, param => _selectedFigures.Count > 0);
+            GroupCommand = new RelayCommand(Group, param => TopLevelSelectedCount() >= 2);
             UngroupCommand = new RelayCommand(Ungroup, param => _selectedGroup != null);
             DeselectAllCommand = new RelayCommand(DeselectAll);
 
-            MoveXCommand = new RelayCommand(MoveXByAmount, param => _selectedShapes.Count > 0);
-            MoveYCommand = new RelayCommand(MoveYByAmount, param => _selectedShapes.Count > 0);
-            MoveZCommand = new RelayCommand(MoveZByAmount, param => _selectedShapes.Count > 0);
-            RotateAngleCommand = new RelayCommand(RotateByAngle, param => _selectedShapes.Count > 0);
-            RotateYCommand = new RelayCommand(RotateYByAngle, param => _selectedShapes.Count > 0);
-            ScaleXCommand = new RelayCommand(ScaleXByAmount, param => _selectedShapes.Count > 0);
-            ScaleYCommand = new RelayCommand(ScaleYByAmount, param => _selectedShapes.Count > 0);
-            ScaleZCommand = new RelayCommand(ScaleZByAmount, param => _selectedShapes.Count > 0);
+            MoveXCommand = new RelayCommand(MoveXByAmount, param => _selectedFigures.Count > 0);
+            MoveYCommand = new RelayCommand(MoveYByAmount, param => _selectedFigures.Count > 0);
+            MoveZCommand = new RelayCommand(MoveZByAmount, param => _selectedFigures.Count > 0);
+            RotateAngleCommand = new RelayCommand(RotateByAngle, param => _selectedFigures.Count > 0);
+            RotateYCommand = new RelayCommand(RotateYByAngle, param => _selectedFigures.Count > 0);
+            ScaleXCommand = new RelayCommand(ScaleXByAmount, param => _selectedFigures.Count > 0);
+            ScaleYCommand = new RelayCommand(ScaleYByAmount, param => _selectedFigures.Count > 0);
+            ScaleZCommand = new RelayCommand(ScaleZByAmount, param => _selectedFigures.Count > 0);
         }
 
         public double MoveX
@@ -134,6 +134,9 @@ namespace DrawERR.ViewModels
         public ObservableCollection<GroupViewModel> Groups => _groups;
         public IEnumerable<ShapeType> ShapeTypes => Enum.GetValues(typeof(ShapeType)).Cast<ShapeType>();
 
+        // Все листовые фигуры на холсте, включая вложенные в группы
+        public IEnumerable<ShapeViewModel> LeafShapes => _shapes.Concat(_groups.SelectMany(g => g.LeafShapes));
+
         public ShapeType SelectedShapeType
         {
             get => _selectedShapeType;
@@ -143,13 +146,42 @@ namespace DrawERR.ViewModels
         public ShapeViewModel SelectedShape
         {
             get => _selectedShape;
-            set { _selectedShape = value; OnPropertyChanged(); }
+            set
+            {
+                if (_selectedShape == value) return;
+                _selectedShape = value;
+                OnPropertyChanged();
+                if (value != null)
+                {
+                    if (_selectedGroup != null)
+                    {
+                        _selectedGroup = null;
+                        OnPropertyChanged(nameof(SelectedGroup));
+                    }
+                    EnsureSelected(value);
+                }
+            }
         }
 
         public GroupViewModel SelectedGroup
         {
             get => _selectedGroup;
-            set { _selectedGroup = value; OnPropertyChanged(); OnPropertyChanged(nameof(SelectedItemDisplayName)); }
+            set
+            {
+                if (_selectedGroup == value) return;
+                _selectedGroup = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(SelectedItemDisplayName));
+                if (value != null)
+                {
+                    if (_selectedShape != null)
+                    {
+                        _selectedShape = null;
+                        OnPropertyChanged(nameof(SelectedShape));
+                    }
+                    EnsureSelected(value);
+                }
+            }
         }
 
         public string SelectedItemDisplayName
@@ -162,24 +194,26 @@ namespace DrawERR.ViewModels
             }
         }
 
-        public ObservableCollection<ShapeViewModel> SelectedShapes => _selectedShapes;
+        public ObservableCollection<FigureViewModel> SelectedFigures => _selectedFigures;
 
         // Bounding box всех выделенных фигур
         public Rect SelectedBounds
         {
             get
             {
-                if (_selectedShapes.Count == 0) return Rect.Empty;
+                if (_selectedFigures.Count == 0) return Rect.Empty;
                 double minX = double.MaxValue, maxX = double.MinValue;
                 double minY = double.MaxValue, maxY = double.MinValue;
-                foreach (var s in _selectedShapes)
+                foreach (var f in _selectedFigures)
                 {
-                    var b = s.Shape.GetBounds();
+                    var b = f.Bounds;
+                    if (b.IsEmpty) continue;
                     if (b.X < minX) minX = b.X;
                     if (b.Right > maxX) maxX = b.Right;
                     if (b.Y < minY) minY = b.Y;
                     if (b.Bottom > maxY) maxY = b.Bottom;
                 }
+                if (minX > maxX || minY > maxY) return Rect.Empty;
                 return new Rect(minX, minY, maxX - minX, maxY - minY);
             }
         }
@@ -205,6 +239,99 @@ namespace DrawERR.ViewModels
         public ICommand GroupCommand { get; }
         public ICommand UngroupCommand { get; }
         public ICommand DeselectAllCommand { get; }
+
+        // ================= Выделение =================
+
+        private bool IsTopLevel(FigureViewModel figure)
+        {
+            return (figure is ShapeViewModel s && _shapes.Contains(s))
+                || (figure is GroupViewModel g && _groups.Contains(g));
+        }
+
+        private int TopLevelSelectedCount() => _selectedFigures.Count(IsTopLevel);
+
+        private void ClearSelectionInternal()
+        {
+            foreach (var figure in _selectedFigures)
+                figure.IsSelected = false;
+            _selectedFigures.Clear();
+        }
+
+        private void EnsureSelected(FigureViewModel figure)
+        {
+            if (figure == null || _selectedFigures.Contains(figure)) return;
+            ClearSelectionInternal();
+            _selectedFigures.Add(figure);
+            figure.IsSelected = true;
+            OnPropertyChanged(nameof(SelectedBounds));
+            CommandManager.InvalidateRequerySuggested();
+        }
+
+        private void SyncPrimarySelection()
+        {
+            var last = _selectedFigures.LastOrDefault();
+            var shape = last as ShapeViewModel;
+            var group = last as GroupViewModel;
+
+            if (_selectedShape != shape)
+            {
+                _selectedShape = shape;
+                OnPropertyChanged(nameof(SelectedShape));
+            }
+            if (_selectedGroup != group)
+            {
+                _selectedGroup = group;
+                OnPropertyChanged(nameof(SelectedGroup));
+            }
+            OnPropertyChanged(nameof(SelectedItemDisplayName));
+        }
+
+        // Выбор фигуры кликом (toggle — добавление/снятие при Ctrl)
+        public void SelectFigure(FigureViewModel figure, bool toggle)
+        {
+            if (figure == null) return;
+
+            if (toggle)
+            {
+                if (_selectedFigures.Contains(figure))
+                {
+                    _selectedFigures.Remove(figure);
+                    figure.IsSelected = false;
+                }
+                else
+                {
+                    _selectedFigures.Add(figure);
+                    figure.IsSelected = true;
+                }
+            }
+            else
+            {
+                ClearSelectionInternal();
+                _selectedFigures.Add(figure);
+                figure.IsSelected = true;
+                if (figure is ShapeViewModel leaf)
+                    leaf.SelectedPointIndex = -1;
+            }
+
+            SyncPrimarySelection();
+            OnPropertyChanged(nameof(SelectedBounds));
+            CommandManager.InvalidateRequerySuggested();
+        }
+
+        public void ToggleShapeSelection(FigureViewModel figure) => SelectFigure(figure, true);
+
+        private void DeselectAll(object parameter)
+        {
+            ClearSelectionInternal();
+            _selectedShape = null;
+            _selectedGroup = null;
+            OnPropertyChanged(nameof(SelectedShape));
+            OnPropertyChanged(nameof(SelectedGroup));
+            OnPropertyChanged(nameof(SelectedBounds));
+            CommandManager.InvalidateRequerySuggested();
+        }
+
+        // ================= Создание =================
 
         private void AddShape(object parameter)
         {
@@ -238,47 +365,47 @@ namespace DrawERR.ViewModels
             var vm = new ShapeViewModel(shape);
             vm.Initialize();
             _shapes.Add(vm);
-            _selectedShapes.Add(vm);
-            vm.IsSelected = true;
-            SelectedShape = vm;
+            SelectFigure(vm, false);
         }
+
+        // ================= Трансформации =================
 
         private void MoveLeft(object parameter)
         {
-            foreach (var shape in _selectedShapes) MoveShape(shape, -10, 0);
+            foreach (var figure in _selectedFigures) MoveFigure(figure, -10, 0);
         }
 
         private void MoveRight(object parameter)
         {
-            foreach (var shape in _selectedShapes) MoveShape(shape, 10, 0);
+            foreach (var figure in _selectedFigures) MoveFigure(figure, 10, 0);
         }
 
         private void MoveUp(object parameter)
         {
-            foreach (var shape in _selectedShapes) MoveShape(shape, 0, -10);
+            foreach (var figure in _selectedFigures) MoveFigure(figure, 0, -10);
         }
 
         private void MoveDown(object parameter)
         {
-            foreach (var shape in _selectedShapes) MoveShape(shape, 0, 10);
+            foreach (var figure in _selectedFigures) MoveFigure(figure, 0, 10);
         }
 
         private void MoveXByAmount(object parameter)
         {
-            foreach (var shape in _selectedShapes) MoveShape(shape, _moveX, 0);
+            foreach (var figure in _selectedFigures) MoveFigure(figure, _moveX, 0);
         }
 
         private void MoveYByAmount(object parameter)
         {
-            foreach (var shape in _selectedShapes) MoveShape(shape, 0, _moveY);
+            foreach (var figure in _selectedFigures) MoveFigure(figure, 0, _moveY);
         }
 
         private void MoveZByAmount(object parameter)
         {
             const double FocalLength = 500;
-            foreach (var shape in _selectedShapes)
+            foreach (var figure in _selectedFigures)
             {
-                foreach (var pt in shape.PointViewModels)
+                foreach (var pt in figure.Points)
                 {
                     double zOld = pt.Z;
                     pt.Z += _moveZ;
@@ -296,43 +423,43 @@ namespace DrawERR.ViewModels
         private void RotateByAngle(object parameter)
         {
             var center = GetTransformCenter();
-            foreach (var shape in _selectedShapes) RotateAroundCenter(shape, _rotateAngle, center);
+            foreach (var figure in _selectedFigures) RotateAroundCenter(figure, _rotateAngle, center);
         }
 
         private void RotateYByAngle(object parameter)
         {
             var center = GetTransformCenter();
-            foreach (var shape in _selectedShapes) RotateYAroundCenter(shape, _rotateY, center);
+            foreach (var figure in _selectedFigures) RotateYAroundCenter(figure, _rotateY, center);
         }
 
         private void ScaleXByAmount(object parameter)
         {
             var center = GetTransformCenter();
-            foreach (var shape in _selectedShapes) ScaleAroundCenter(shape, _scaleX, 1.0, center);
+            foreach (var figure in _selectedFigures) ScaleAroundCenter(figure, _scaleX, 1.0, center);
         }
 
         private void ScaleYByAmount(object parameter)
         {
             var center = GetTransformCenter();
-            foreach (var shape in _selectedShapes) ScaleAroundCenter(shape, 1.0, _scaleY, center);
+            foreach (var figure in _selectedFigures) ScaleAroundCenter(figure, 1.0, _scaleY, center);
         }
 
         private void ScaleZByAmount(object parameter)
         {
             var center = GetTransformCenter();
-            foreach (var shape in _selectedShapes) ScaleAroundCenter(shape, _scaleZ, _scaleZ, center);
+            foreach (var figure in _selectedFigures) ScaleAroundCenter(figure, _scaleZ, _scaleZ, center);
         }
 
-        private void MoveShape(ShapeViewModel shape, double dx, double dy)
+        private void MoveFigure(FigureViewModel figure, double dx, double dy)
         {
-            if (shape.SelectedPoint != null)
+            if (figure is ShapeViewModel leaf && leaf.SelectedPoint != null)
             {
-                shape.SelectedPoint.X += dx;
-                shape.SelectedPoint.Y += dy;
+                leaf.SelectedPoint.X += dx;
+                leaf.SelectedPoint.Y += dy;
             }
             else
             {
-                foreach (var p in shape.PointViewModels)
+                foreach (var p in figure.Points)
                 {
                     p.X += dx;
                     p.Y += dy;
@@ -343,22 +470,22 @@ namespace DrawERR.ViewModels
         private void RotateLeft(object parameter)
         {
             var center = GetTransformCenter();
-            foreach (var shape in _selectedShapes) RotateAroundCenter(shape, -15, center);
+            foreach (var figure in _selectedFigures) RotateAroundCenter(figure, -15, center);
         }
 
         private void RotateRight(object parameter)
         {
             var center = GetTransformCenter();
-            foreach (var shape in _selectedShapes) RotateAroundCenter(shape, 15, center);
+            foreach (var figure in _selectedFigures) RotateAroundCenter(figure, 15, center);
         }
 
-        private void RotateAroundCenter(ShapeViewModel shape, double angleDegrees, Point center)
+        private void RotateAroundCenter(FigureViewModel figure, double angleDegrees, Point center)
         {
             var rad = angleDegrees * Math.PI / 180.0;
             var cos = Math.Cos(rad);
             var sin = Math.Sin(rad);
 
-            foreach (var p in shape.PointViewModels)
+            foreach (var p in figure.Points)
             {
                 var dx = p.X - center.X;
                 var dy = p.Y - center.Y;
@@ -367,13 +494,13 @@ namespace DrawERR.ViewModels
             }
         }
 
-        private void RotateYAroundCenter(ShapeViewModel shape, double angleDegrees, Point center)
+        private void RotateYAroundCenter(FigureViewModel figure, double angleDegrees, Point center)
         {
             var rad = angleDegrees * Math.PI / 180.0;
             var cos = Math.Cos(rad);
             var sin = Math.Sin(rad);
 
-            foreach (var p in shape.PointViewModels)
+            foreach (var p in figure.Points)
             {
                 var dx = p.X - center.X;
                 var dz = p.Z;
@@ -385,18 +512,18 @@ namespace DrawERR.ViewModels
         private void ScaleUp(object parameter)
         {
             var center = GetTransformCenter();
-            foreach (var shape in _selectedShapes) ScaleAroundCenter(shape, 1.2, center);
+            foreach (var figure in _selectedFigures) ScaleAroundCenter(figure, 1.2, center);
         }
 
         private void ScaleDown(object parameter)
         {
             var center = GetTransformCenter();
-            foreach (var shape in _selectedShapes) ScaleAroundCenter(shape, 0.8, center);
+            foreach (var figure in _selectedFigures) ScaleAroundCenter(figure, 0.8, center);
         }
 
-        private void ScaleAroundCenter(ShapeViewModel shape, double scale, Point center)
+        private void ScaleAroundCenter(FigureViewModel figure, double scale, Point center)
         {
-            foreach (var p in shape.PointViewModels)
+            foreach (var p in figure.Points)
             {
                 var dx = p.X - center.X;
                 var dy = p.Y - center.Y;
@@ -405,9 +532,9 @@ namespace DrawERR.ViewModels
             }
         }
 
-        private void ScaleAroundCenter(ShapeViewModel shape, double scaleX, double scaleY, Point center)
+        private void ScaleAroundCenter(FigureViewModel figure, double scaleX, double scaleY, Point center)
         {
-            foreach (var p in shape.PointViewModels)
+            foreach (var p in figure.Points)
             {
                 var dx = p.X - center.X;
                 var dy = p.Y - center.Y;
@@ -419,18 +546,18 @@ namespace DrawERR.ViewModels
         private void MirrorX(object parameter)
         {
             var center = GetTransformCenter();
-            foreach (var shape in _selectedShapes) MirrorShape(shape, true, false, center);
+            foreach (var figure in _selectedFigures) MirrorFigure(figure, true, false, center);
         }
 
         private void MirrorY(object parameter)
         {
             var center = GetTransformCenter();
-            foreach (var shape in _selectedShapes) MirrorShape(shape, false, true, center);
+            foreach (var figure in _selectedFigures) MirrorFigure(figure, false, true, center);
         }
 
-        private void MirrorShape(ShapeViewModel shape, bool mirrorX, bool mirrorY, Point center)
+        private void MirrorFigure(FigureViewModel figure, bool mirrorX, bool mirrorY, Point center)
         {
-            foreach (var p in shape.PointViewModels)
+            foreach (var p in figure.Points)
             {
                 if (mirrorX) p.X = center.X - (p.X - center.X);
                 if (mirrorY) p.Y = center.Y - (p.Y - center.Y);
@@ -440,18 +567,18 @@ namespace DrawERR.ViewModels
         private void ShearX(object parameter)
         {
             var center = GetTransformCenter();
-            foreach (var shape in _selectedShapes) ShearShape(shape, 0.3, 0, center);
+            foreach (var figure in _selectedFigures) ShearFigure(figure, 0.3, 0, center);
         }
 
         private void ShearY(object parameter)
         {
             var center = GetTransformCenter();
-            foreach (var shape in _selectedShapes) ShearShape(shape, 0, 0.3, center);
+            foreach (var figure in _selectedFigures) ShearFigure(figure, 0, 0.3, center);
         }
 
-        private void ShearShape(ShapeViewModel shape, double shearX, double shearY, Point center)
+        private void ShearFigure(FigureViewModel figure, double shearX, double shearY, Point center)
         {
-            foreach (var p in shape.PointViewModels)
+            foreach (var p in figure.Points)
             {
                 var dy = p.Y - center.Y;
                 var dx = p.X - center.X;
@@ -462,62 +589,56 @@ namespace DrawERR.ViewModels
 
         private Point GetTransformCenter()
         {
-            if (_selectedShapes.Count == 0) return new Point(0, 0);
+            if (_selectedFigures.Count == 0) return new Point(0, 0);
             var bounds = SelectedBounds;
+            if (bounds.IsEmpty) return new Point(0, 0);
             return new Point(bounds.X + bounds.Width / 2, bounds.Y + bounds.Height / 2);
         }
 
-        private void DeselectAll(object parameter)
-        {
-            foreach (var shape in _selectedShapes) shape.IsSelected = false;
-            _selectedShapes.Clear();
-            SelectedShape = null;
-            OnPropertyChanged(nameof(SelectedBounds));
-        }
+        // ================= Удаление / группировка =================
 
-        public void ToggleShapeSelection(ShapeViewModel shape)
+        private void DeleteFigure(object parameter)
         {
-            if (shape == null) return;
-            if (_selectedShapes.Contains(shape)) _selectedShapes.Remove(shape);
-            else _selectedShapes.Add(shape);
-            shape.IsSelected = _selectedShapes.Contains(shape);
-            SelectedShape = _selectedShapes.Count > 0 ? _selectedShapes.Last() : null;
+            foreach (var figure in _selectedFigures.ToList())
+            {
+                if (figure is ShapeViewModel s) _shapes.Remove(s);
+                else if (figure is GroupViewModel g) _groups.Remove(g);
+            }
+            ClearSelectionInternal();
+            _selectedShape = null;
+            _selectedGroup = null;
+            OnPropertyChanged(nameof(SelectedShape));
+            OnPropertyChanged(nameof(SelectedGroup));
             OnPropertyChanged(nameof(SelectedBounds));
-        }
-
-        private void DeleteShape(object parameter)
-        {
-            foreach (var shape in _selectedShapes.ToList()) _shapes.Remove(shape);
-            _selectedShapes.Clear();
-            SelectedShape = null;
-            OnPropertyChanged(nameof(SelectedBounds));
+            CommandManager.InvalidateRequerySuggested();
         }
 
         private void Group(object parameter)
         {
-            if (_selectedShapes.Count < 2) return;
+            // Группируем только элементы верхнего уровня (вложенные перемещаются вместе с родителем)
+            var figuresToGroup = _selectedFigures.Where(IsTopLevel).ToList();
+            if (figuresToGroup.Count < 2) return;
 
-            var shapesToGroup = _selectedShapes.ToList();
-            
-            // Создаём GroupModel из моделей фигур
-            var groupModel = new GroupModel(shapesToGroup.Select(s => s.Shape));
-            
-            // Создаём GroupViewModel с существующими ShapeViewModel
-            var groupVm = new GroupViewModel(groupModel, shapesToGroup);
-
-            // Удаляем фигуры из списка
-            foreach (var shape in shapesToGroup)
+            // Удаляем фигуры с верхнего уровня
+            foreach (var figure in figuresToGroup)
             {
-                _shapes.Remove(shape);
+                if (figure is ShapeViewModel s) _shapes.Remove(s);
+                else if (figure is GroupViewModel g) _groups.Remove(g);
             }
 
-            _selectedShapes.Clear();
+            // Модель группы рекурсивно хранит дочерние модели (фигуры и группы)
+            var groupModel = new GroupModel(figuresToGroup.Select(f => f.Model));
 
-            // Добавляем группу
+            // ViewModel группы из уже существующих дочерних ViewModel
+            var groupVm = new GroupViewModel(groupModel, figuresToGroup);
             _groups.Add(groupVm);
+
+            ClearSelectionInternal();
+            _selectedFigures.Add(groupVm);
             groupVm.IsSelected = true;
-            SelectedGroup = groupVm;
+            SyncPrimarySelection();
             OnPropertyChanged(nameof(SelectedBounds));
+            CommandManager.InvalidateRequerySuggested();
         }
 
         private void Ungroup(object parameter)
@@ -525,22 +646,29 @@ namespace DrawERR.ViewModels
             if (_selectedGroup == null) return;
 
             var group = _selectedGroup;
-            var childShapes = group.ChildShapes.ToList();
+            if (!_groups.Remove(group)) return;
 
-            // Перемещаем дочерние фигуры обратно в _shapes
-            foreach (var child in childShapes)
+            var children = group.Children.ToList();
+            group.DetachChildren();
+
+            ClearSelectionInternal();
+
+            foreach (var child in children)
             {
-                _shapes.Add(child);
+                child.IsSelectableInCanvas = true;
+                if (child is ShapeViewModel s) _shapes.Add(s);
+                else if (child is GroupViewModel g) _groups.Add(g);
+
+                _selectedFigures.Add(child);
                 child.IsSelected = true;
-                _selectedShapes.Add(child);
             }
 
-            // Удаляем группу
-            _groups.Remove(group);
-            _selectedGroup = null;
-            _selectedShape = _selectedShapes.Count > 0 ? _selectedShapes.Last() : null;
+            SyncPrimarySelection();
             OnPropertyChanged(nameof(SelectedBounds));
+            CommandManager.InvalidateRequerySuggested();
         }
+
+        // ================= Сохранение / загрузка =================
 
         private void Save(object parameter)
         {
@@ -553,17 +681,11 @@ namespace DrawERR.ViewModels
                 try
                 {
                     var dtos = new List<ShapeDto>();
-                    
-                    // Сохраняем обычные фигуры
+
+                    // Сохраняем обычные фигуры и группы (вложенность сохраняется рекурсивно)
                     dtos.AddRange(_shapes.Select(ShapeDto.FromViewModel));
-                    
-                    // Сохраняем группы
-                    foreach (var group in _groups)
-                    {
-                        var groupDto = ShapeDto.FromGroupViewModel(group);
-                        dtos.Add(groupDto);
-                    }
-                    
+                    dtos.AddRange(_groups.Select(ShapeDto.FromFigure));
+
                     var serializer = new XmlSerializer(typeof(List<ShapeDto>));
                     using var writer = new StreamWriter(dlg.FileName);
                     serializer.Serialize(writer, dtos);
@@ -589,16 +711,23 @@ namespace DrawERR.ViewModels
                     var serializer = new XmlSerializer(typeof(List<ShapeDto>));
                     using var reader = new StreamReader(dlg.FileName);
                     var dtos = (List<ShapeDto>)serializer.Deserialize(reader);
+
                     _shapes.Clear();
                     _groups.Clear();
-                    
+                    ClearSelectionInternal();
+                    _selectedShape = null;
+                    _selectedGroup = null;
+                    OnPropertyChanged(nameof(SelectedShape));
+                    OnPropertyChanged(nameof(SelectedGroup));
+                    OnPropertyChanged(nameof(SelectedBounds));
+
                     foreach (var dto in dtos)
                     {
                         if (dto.IsGroup)
                         {
                             var group = dto.ToGroup();
                             var groupVm = new GroupViewModel(group);
-                            groupVm.Initialize(); // Загружаем дочерние фигуры из DTO
+                            groupVm.Initialize(); // рекурсивно загружает дочерние фигуры и группы
                             _groups.Add(groupVm);
                         }
                         else
@@ -621,13 +750,17 @@ namespace DrawERR.ViewModels
         private void Clear(object parameter)
         {
             _shapes.Clear();
-            foreach (var shape in _selectedShapes.ToList()) shape.IsSelected = false;
-            _selectedShapes.Clear();
-            SelectedShape = null;
+            _groups.Clear();
+            ClearSelectionInternal();
+            _selectedShape = null;
+            _selectedGroup = null;
+            OnPropertyChanged(nameof(SelectedShape));
+            OnPropertyChanged(nameof(SelectedGroup));
             OnPropertyChanged(nameof(SelectedBounds));
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
+
         protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
@@ -650,7 +783,7 @@ namespace DrawERR.ViewModels
             var shape = vm.Shape;
             var pointDtos = shape.Points.Select(p => new PointDto
             {
-                X = p.Position.X, Y = p.Position.Y,
+                X = p.Position.X, Y = p.Position.Y, Z = p.Z,
                 FillColor = ColorToHex(((SolidColorBrush)p.Fill)?.Color ?? Colors.Red)
             }).ToArray();
 
@@ -668,17 +801,21 @@ namespace DrawERR.ViewModels
             };
         }
 
-        public static ShapeDto FromGroupViewModel(GroupViewModel groupVm)
+        // Рекурсивное сохранение: фигура или группа (в т.ч. группа групп)
+        public static ShapeDto FromFigure(FigureViewModel vm)
         {
-            var childDtos = groupVm.ChildShapes.Select(s => FromViewModel(s)).ToArray();
-            
-            return new ShapeDto
+            if (vm is GroupViewModel groupVm)
             {
-                Id = groupVm.Group.Id,
-                Type = ShapeType.Point, // Placeholder
-                IsGroup = true,
-                Children = childDtos
-            };
+                return new ShapeDto
+                {
+                    Id = groupVm.Id,
+                    Type = ShapeType.Point, // плейсхолдер для группы
+                    IsGroup = true,
+                    Children = groupVm.Children.Select(FromFigure).ToArray()
+                };
+            }
+
+            return FromViewModel((ShapeViewModel)vm);
         }
 
         public ShapeItem ToShapeItem()
@@ -697,6 +834,7 @@ namespace DrawERR.ViewModels
                 for (int i = 0; i < Points.Length && i < shape.Points.Count; i++)
                 {
                     shape.Points[i].Position = new Point(Points[i].X, Points[i].Y);
+                    shape.Points[i].Z = Points[i].Z;
                     shape.Points[i].Fill = new SolidColorBrush(HexToColor(Points[i].FillColor));
                 }
             }
@@ -715,16 +853,16 @@ namespace DrawERR.ViewModels
             return shape;
         }
 
+        // Рекурсивная загрузка: если DTO — группа, возвращаем GroupModel с вложенными моделями
+        public ShapeItem ToModel() => IsGroup ? ToGroup() : ToShapeItem();
+
         public GroupModel ToGroup()
         {
             var group = new GroupModel();
             if (Children != null)
             {
                 foreach (var childDto in Children)
-                {
-                    var childShape = childDto.ToShapeItem();
-                    group.Children.Add(childShape);
-                }
+                    group.Children.Add(childDto.ToModel());
             }
             return group;
         }
@@ -747,6 +885,19 @@ namespace DrawERR.ViewModels
         }
     }
 
-    public class PointDto { public double X { get; set; } public double Y { get; set; } public string FillColor { get; set; } }
-    public class LineDto { public int FromIndex { get; set; } public int ToIndex { get; set; } public string StrokeColor { get; set; } public double StrokeThickness { get; set; } }
+    public class PointDto
+    {
+        public double X { get; set; }
+        public double Y { get; set; }
+        public double Z { get; set; }
+        public string FillColor { get; set; }
+    }
+
+    public class LineDto
+    {
+        public int FromIndex { get; set; }
+        public int ToIndex { get; set; }
+        public string StrokeColor { get; set; }
+        public double StrokeThickness { get; set; }
+    }
 }
