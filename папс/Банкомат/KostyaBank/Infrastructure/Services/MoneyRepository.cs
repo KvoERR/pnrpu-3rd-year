@@ -8,13 +8,13 @@ namespace KostyaBankApp.Infrastructure;
 /// <summary>
 /// Репозиторий для хранения наличных — отвечает только за I/O (Excel).
 /// </summary>
-public class MoneyStorageRepository : IMoneyStorageRepository
+public class MoneyRepository : IMoneyStorageRepository
 {
-    private readonly IMoneyStorageData _storage;
+    private readonly IMoneyStorage _storage;
     private readonly INominalProvider _nominalProvider;
     private readonly string _filePath;
 
-    public MoneyStorageRepository(IMoneyStorageData storage, INominalProvider nominalProvider, string filePath)
+    public MoneyRepository(IMoneyStorage storage, INominalProvider nominalProvider, string filePath)
     {
         _storage = storage ?? throw new ArgumentNullException(nameof(storage));
         _nominalProvider = nominalProvider ?? throw new ArgumentNullException(nameof(nominalProvider));

@@ -9,12 +9,12 @@ namespace KostyaBankApp.Infrastructure;
 /// <summary>
 /// Репозиторий для хранения заблокированных карт — отвечает только за I/O (Excel).
 /// </summary>
-public class CardStorageRepository : ICardStorageRepository
+public class CardStorage : ICardStorageRepository
 {
     private readonly List<Card> _cards;
     private readonly string _filePath;
 
-    public CardStorageRepository(string filePath)
+    public CardStorage(string filePath)
     {
         _filePath = filePath ?? throw new ArgumentNullException(nameof(filePath));
         _cards = new List<Card>();

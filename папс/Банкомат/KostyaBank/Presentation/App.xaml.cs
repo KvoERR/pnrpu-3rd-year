@@ -40,10 +40,10 @@ public partial class App : WpfApplication
 
         // --- Зависимости (DIP) ---
         var cardRepository         = new ExcelCardRepository(Path.Combine(baseDir, "comp.xlsx"));
-        var cardStorageRepository  = new CardStorageRepository(Path.Combine(baseDir, "card_storage.xlsx"));
-        var moneyStorageData       = new MoneyStorageData();
+        var cardStorage  = new CardStorage(Path.Combine(baseDir, "card_storage.xlsx"));
+        var moneyStorage       = new MoneyStorage();
         var nominalProvider        = new DefaultNominalProvider();
-        var moneyStorageRepository = new MoneyStorageRepository(moneyStorageData, nominalProvider, Path.Combine(baseDir, "money_storage.xlsx"));
+        var moneyRepository = new MoneyRepository(moneyStorage, nominalProvider, Path.Combine(baseDir, "money_storage.xlsx"));
         var cardValidator          = new CardValidator();
         var outputDir              = Path.Combine(baseDir, "Output");
         var excelPrinter           = new ExcelPrinter(outputDir);
@@ -51,16 +51,16 @@ public partial class App : WpfApplication
         // --- DI-контейнер ---
         var services = new ServiceCollection();
         services.AddSingleton<ICardRepository>(cardRepository);
-        services.AddSingleton<ICardStorageRepository>(cardStorageRepository);
-        services.AddSingleton<ICardStorageReader>(cardStorageRepository);
-        services.AddSingleton<ICardStorageWriter>(cardStorageRepository);
-        services.AddSingleton<IMoneyStorageRepository>(moneyStorageRepository);
-        services.AddSingleton<IMoneyStorageReader>(moneyStorageRepository);
-        services.AddSingleton<IMoneyStorageWriter>(moneyStorageRepository);
-        services.AddSingleton<IMoneyStorageReloader>(moneyStorageRepository);
+        services.AddSingleton<ICardStorageRepository>(cardStorage);
+        services.AddSingleton<ICardStorageReader>(cardStorage);
+        services.AddSingleton<ICardStorageWriter>(cardStorage);
+        services.AddSingleton<IMoneyStorageRepository>(moneyRepository);
+        services.AddSingleton<IMoneyStorageReader>(moneyRepository);
+        services.AddSingleton<IMoneyStorageWriter>(moneyRepository);
+        services.AddSingleton<IMoneyStorageReloader>(moneyRepository);
         services.AddSingleton<IReceiptPrinter>(excelPrinter);
         services.AddSingleton<INominalProvider, DefaultNominalProvider>();
-        services.AddSingleton<IMoneyStorageData>(moneyStorageData);
+        services.AddSingleton<IMoneyStorage>(moneyStorage);
         services.AddSingleton<ICardValidator, CardValidator>();
         services.AddSingleton<ICardAuthService, CardAuthService>();
         services.AddSingleton<IViewModelFactory, ViewModelFactory>();

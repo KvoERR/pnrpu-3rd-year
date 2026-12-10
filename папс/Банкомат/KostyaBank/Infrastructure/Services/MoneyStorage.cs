@@ -8,7 +8,7 @@ namespace KostyaBankApp.Infrastructure;
 /// <summary>
 /// Реализация на Dictionary — замена на SortedDictionary/другую структуру без изменения контракта.
 /// </summary>
-public class MoneyStorageData : IMoneyStorageData
+public class MoneyStorage : IMoneyStorage
 {
     private readonly Dictionary<int, int> _data = new();
 

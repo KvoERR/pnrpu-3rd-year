@@ -3,7 +3,7 @@ namespace KostyaBankApp.Application;
 /// <summary>
 /// Контракт хранилища наличных.
 /// </summary>
-public interface IMoneyStorageData
+public interface IMoneyStorage
 {
     int Sum { get; }
     void Add(int nominal, int count);
