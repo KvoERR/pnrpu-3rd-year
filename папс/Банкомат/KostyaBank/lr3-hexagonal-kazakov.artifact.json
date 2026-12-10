@@ -1,0 +1,12 @@
+{
+  "output": "lr3-hexagonal-kazakov.docx",
+  "source": "lr3-hexagonal-kazakov.build.cjs",
+  "skill": "word",
+  "assets": [
+    "hexagon-diagram.png",
+    "component-diagram.png",
+    "sequence-balance.png"
+  ],
+  "build": "multitool-node lr3-hexagonal-kazakov.build.cjs",
+  "verify": "multitool-node --skill word check.cjs lr3-hexagonal-kazakov.docx"
+}

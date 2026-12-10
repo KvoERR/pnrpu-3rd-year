@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="860" viewBox="0 0 1320 860" font-family="Segoe UI, Arial, sans-serif">
+<rect width="1320" height="860" fill="#ffffff"/>
+<defs><marker id="m-open" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" orient="auto"><path d="M1 1 L13 7 L1 13" fill="none" stroke="#444444" stroke-width="1.4"/></marker><marker id="m-grey" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" orient="auto"><path d="M1 1 L13 7 L1 13" fill="none" stroke="#777777" stroke-width="1.3"/></marker><marker id="m-blue" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" orient="auto"><path d="M1 1 L13 7 L1 13" fill="none" stroke="#1F4E79" stroke-width="1.4"/></marker></defs>
+<rect x="-5.0" y="30" width="150" height="54" rx="8" fill="#CFE2F3" stroke="#1F4E79"/>
+<text x="70" y="52" text-anchor="middle" font-size="11" font-weight="bold" fill="#111">ConsoleAtm</text>
+<text x="70" y="68" text-anchor="middle" font-size="11" font-weight="bold" fill="#111">(адаптер)</text>
+<line x1="70" y1="84" x2="70" y2="760" stroke="#9aa7b4" stroke-width="1" stroke-dasharray="5 5"/>
+<rect x="185.0" y="30" width="130" height="54" rx="8" fill="#CFE2F3" stroke="#1F4E79"/>
+<text x="250" y="52" text-anchor="middle" font-size="11" font-weight="bold" fill="#111">IGetBalance</text>
+<text x="250" y="68" text-anchor="middle" font-size="11" font-weight="bold" fill="#111">UseCase</text>
+<line x1="250" y1="84" x2="250" y2="760" stroke="#9aa7b4" stroke-width="1" stroke-dasharray="5 5"/>
+<rect x="405.0" y="30" width="130" height="54" rx="8" fill="#CFE2F3" stroke="#1F4E79"/>
+<text x="470" y="52" text-anchor="middle" font-size="11" font-weight="bold" fill="#111">GetBalance</text>
+<text x="470" y="68" text-anchor="middle" font-size="11" font-weight="bold" fill="#111">UseCase</text>
+<line x1="470" y1="84" x2="470" y2="760" stroke="#9aa7b4" stroke-width="1" stroke-dasharray="5 5"/>
+<rect x="590.0" y="30" width="120" height="54" rx="8" fill="#CFE2F3" stroke="#1F4E79"/>
+<text x="650" y="52" text-anchor="middle" font-size="11" font-weight="bold" fill="#111">ICardSession</text>
+<line x1="650" y1="84" x2="650" y2="760" stroke="#9aa7b4" stroke-width="1" stroke-dasharray="5 5"/>
+<rect x="805.0" y="30" width="110" height="54" rx="8" fill="#CFE2F3" stroke="#1F4E79"/>
+<text x="860" y="52" text-anchor="middle" font-size="11" font-weight="bold" fill="#111">ICurrency</text>
+<text x="860" y="68" text-anchor="middle" font-size="11" font-weight="bold" fill="#111">Provider</text>
+<line x1="860" y1="84" x2="860" y2="760" stroke="#9aa7b4" stroke-width="1" stroke-dasharray="5 5"/>
+<rect x="985.0" y="30" width="110" height="54" rx="8" fill="#CFE2F3" stroke="#1F4E79"/>
+<text x="1040" y="52" text-anchor="middle" font-size="11" font-weight="bold" fill="#111">Resilience</text>
+<text x="1040" y="68" text-anchor="middle" font-size="11" font-weight="bold" fill="#111">(Polly)</text>
+<line x1="1040" y1="84" x2="1040" y2="760" stroke="#9aa7b4" stroke-width="1" stroke-dasharray="5 5"/>
+<rect x="1150.0" y="30" width="120" height="54" rx="8" fill="#CFE2F3" stroke="#1F4E79"/>
+<text x="1210" y="52" text-anchor="middle" font-size="11" font-weight="bold" fill="#111">CbrCurrency</text>
+<text x="1210" y="68" text-anchor="middle" font-size="11" font-weight="bold" fill="#111">Client</text>
+<line x1="1210" y1="84" x2="1210" y2="760" stroke="#9aa7b4" stroke-width="1" stroke-dasharray="5 5"/>
+<line x1="70" y1="130" x2="250" y2="130" stroke="#333" stroke-width="1.3" marker-end="url(#m-open)"/>
+<text x="160.0" y="122" text-anchor="middle" font-size="10" fill="#222" stroke="#ffffff" stroke-width="3" paint-order="stroke">GetBalanceAsync()</text>
+<line x1="250" y1="185" x2="470" y2="185" stroke="#333" stroke-width="1.3" marker-end="url(#m-open)"/>
+<text x="360.0" y="177" text-anchor="middle" font-size="10" fill="#222" stroke="#ffffff" stroke-width="3" paint-order="stroke">ExecuteAsync()</text>
+<line x1="470" y1="240" x2="650" y2="240" stroke="#333" stroke-width="1.3" marker-end="url(#m-open)"/>
+<text x="560.0" y="232" text-anchor="middle" font-size="10" fill="#222" stroke="#ffffff" stroke-width="3" paint-order="stroke">Current</text>
+<line x1="650" y1="285" x2="470" y2="285" stroke="#333" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#m-open)"/>
+<text x="560.0" y="277" text-anchor="middle" font-size="10" fill="#222" stroke="#ffffff" stroke-width="3" paint-order="stroke">Card</text>
+<line x1="470" y1="340" x2="860" y2="340" stroke="#333" stroke-width="1.3" marker-end="url(#m-open)"/>
+<text x="665.0" y="332" text-anchor="middle" font-size="10" fill="#222" stroke="#ffffff" stroke-width="3" paint-order="stroke">GetRateAsync(RUB, USD)</text>
+<line x1="860" y1="395" x2="1040" y2="395" stroke="#333" stroke-width="1.3" marker-end="url(#m-open)"/>
+<text x="950.0" y="387" text-anchor="middle" font-size="10" fill="#222" stroke="#ffffff" stroke-width="3" paint-order="stroke">execute(pipeline)</text>
+<line x1="1040" y1="450" x2="1210" y2="450" stroke="#333" stroke-width="1.3" marker-end="url(#m-open)"/>
+<text x="1125.0" y="442" text-anchor="middle" font-size="10" fill="#222" stroke="#ffffff" stroke-width="3" paint-order="stroke">GET XML_daily.asp</text>
+<rect x="180" y="480" width="1130" height="150" fill="none" stroke="#777" stroke-width="1"/>
+<rect x="180" y="480" width="120" height="22" fill="#EFEFEF" stroke="#777"/>
+<text x="240" y="495" text-anchor="middle" font-size="10" fill="#333">alt</text>
+<line x1="1040" y1="505" x2="1210" y2="505" stroke="#333" stroke-width="1.3" marker-end="url(#m-open)"/>
+<text x="1125.0" y="497" text-anchor="middle" font-size="10" fill="#222" stroke="#ffffff" stroke-width="3" paint-order="stroke">HTTP 200 / 4xx / 5xx / timeout</text>
+<line x1="1210" y1="550" x2="1040" y2="550" stroke="#333" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#m-open)"/>
+<text x="1125.0" y="542" text-anchor="middle" font-size="10" fill="#222" stroke="#ffffff" stroke-width="3" paint-order="stroke">DTO или исключение</text>
+<line x1="1040" y1="595" x2="860" y2="595" stroke="#333" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#m-open)"/>
+<text x="950.0" y="587" text-anchor="middle" font-size="10" fill="#222" stroke="#ffffff" stroke-width="3" paint-order="stroke">rate или null (fallback)</text>
+<text x="200" y="620" font-size="10" fill="#555">Retry (2) только для 5xx/timeout; Circuit Breaker после 3 отказов; Timeout 5 с</text>
+<line x1="860" y1="655" x2="470" y2="655" stroke="#333" stroke-width="1.3" marker-end="url(#m-open)"/>
+<text x="665.0" y="647" text-anchor="middle" font-size="10" fill="#222" stroke="#ffffff" stroke-width="3" paint-order="stroke">decimal? rate</text>
+<line x1="470" y1="700" x2="250" y2="700" stroke="#333" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#m-open)"/>
+<text x="360.0" y="692" text-anchor="middle" font-size="10" fill="#222" stroke="#ffffff" stroke-width="3" paint-order="stroke">BalanceInfo(Rub, Usd, Rate)</text>
+<line x1="250" y1="745" x2="70" y2="745" stroke="#333" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#m-open)"/>
+<text x="160.0" y="737" text-anchor="middle" font-size="10" fill="#222" stroke="#ffffff" stroke-width="3" paint-order="stroke">BalanceInfo</text>
+<text x="90" y="795" font-size="10" fill="#222">вывод: «Баланс: 1 052 ₽» и «В долларах: $12.71»</text>
+<text x="20" y="844" font-size="11" fill="#666">ключевой сценарий: баланс в долларах через внешний API с ACL и политиками устойчивости</text>
+</svg>
