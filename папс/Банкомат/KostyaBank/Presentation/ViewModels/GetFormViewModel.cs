@@ -12,11 +12,11 @@ namespace KostyaBankApp.Presentation.ViewModels;
 public class GetFormViewModel : CardFormViewModel
 {
     private readonly IReceiptPrinter _printer;
-    private readonly IMoneyStorageRepository _moneyStorage;
+    private readonly IMoneyStorage _moneyStorage;
     private string _withdrawAmount = string.Empty;
     private ICommand _actionCommand;
 
-    public GetFormViewModel(Card card, INavigator navigation, IReceiptPrinter printer, IMoneyStorageRepository moneyStorage)
+    public GetFormViewModel(Card card, INavigator navigation, IReceiptPrinter printer, IMoneyStorage moneyStorage)
         : base(card, navigation)
     {
         _printer = printer ?? throw new ArgumentNullException(nameof(printer));

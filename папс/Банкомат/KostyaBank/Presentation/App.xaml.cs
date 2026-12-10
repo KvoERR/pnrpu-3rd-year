@@ -41,9 +41,8 @@ public partial class App : WpfApplication
         // --- Зависимости (DIP) ---
         var cardRepository         = new ExcelCardRepository(Path.Combine(baseDir, "comp.xlsx"));
         var cardStorage  = new CardStorage(Path.Combine(baseDir, "card_storage.xlsx"));
-        var moneyStorage       = new MoneyStorage();
         var nominalProvider        = new DefaultNominalProvider();
-        var moneyRepository = new MoneyRepository(moneyStorage, nominalProvider, Path.Combine(baseDir, "money_storage.xlsx"));
+        var moneyStorage = new MoneyStorage(nominalProvider, Path.Combine(baseDir, "money_storage.xlsx"));
         var cardValidator          = new CardValidator();
         var outputDir              = Path.Combine(baseDir, "Output");
         var excelPrinter           = new ExcelPrinter(outputDir);
@@ -54,13 +53,12 @@ public partial class App : WpfApplication
         services.AddSingleton<ICardStorageRepository>(cardStorage);
         services.AddSingleton<ICardStorageReader>(cardStorage);
         services.AddSingleton<ICardStorageWriter>(cardStorage);
-        services.AddSingleton<IMoneyStorageRepository>(moneyRepository);
-        services.AddSingleton<IMoneyStorageReader>(moneyRepository);
-        services.AddSingleton<IMoneyStorageWriter>(moneyRepository);
-        services.AddSingleton<IMoneyStorageReloader>(moneyRepository);
+        services.AddSingleton<IMoneyStorage>(moneyStorage);
+        services.AddSingleton<IMoneyStorageReader>(moneyStorage);
+        services.AddSingleton<IMoneyStorageWriter>(moneyStorage);
+        services.AddSingleton<IMoneyStorageReloader>(moneyStorage);
         services.AddSingleton<IReceiptPrinter>(excelPrinter);
         services.AddSingleton<INominalProvider, DefaultNominalProvider>();
-        services.AddSingleton<IMoneyStorage>(moneyStorage);
         services.AddSingleton<ICardValidator, CardValidator>();
         services.AddSingleton<ICardAuthService, CardAuthService>();
         services.AddSingleton<IViewModelFactory, ViewModelFactory>();

@@ -1,6 +1,6 @@
 <mxfile host="Electron" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/24.7.17 Chrome/128.0.6613.36 Electron/32.0.1 Safari/537.36">
   <diagram id="kostyabank-classes" name="KostyaBank — Class Diagram (layers)">
-    <mxGraphModel dx="3454" dy="4396" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2400" pageHeight="3200" math="0" shadow="0">
+    <mxGraphModel dx="3915" dy="4919" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2400" pageHeight="3200" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -61,7 +61,7 @@
         <mxCell id="cls_7" parent="1" style="swimlane;collapsible=0;startSize=50;marginBottom=0;marginTop=0;html=1;fillColor=#CFE2F3;strokeColor=#1F4E79;rounded=1;align=center;verticalAlign=top;spacingLeft=8;spacingRight=8;fontSize=14;fontColor=#000000;fontStyle=1;dashed=1;fillColor=#FFFFFF;" value="&lt;i&gt;«interface»&lt;/i&gt;&lt;br&gt;ICardStorageRepository" vertex="1">
           <mxGeometry height="50" width="304" x="1185" y="-430.07" as="geometry" />
         </mxCell>
-        <mxCell id="cls_8" parent="1" style="swimlane;collapsible=0;startSize=50;marginBottom=0;marginTop=0;html=1;fillColor=#CFE2F3;strokeColor=#1F4E79;rounded=1;align=center;verticalAlign=top;spacingLeft=8;spacingRight=8;fontSize=14;fontColor=#000000;fontStyle=1;dashed=1;fillColor=#FFFFFF;" value="&lt;i&gt;«interface»&lt;/i&gt;&lt;br&gt;IMoneyStorageData" vertex="1">
+        <mxCell id="cls_8" parent="1" style="swimlane;collapsible=0;startSize=50;marginBottom=0;marginTop=0;html=1;fillColor=#CFE2F3;strokeColor=#1F4E79;rounded=1;align=center;verticalAlign=top;spacingLeft=8;spacingRight=8;fontSize=14;fontColor=#000000;fontStyle=1;dashed=1;fillColor=#FFFFFF;" value="&lt;i&gt;«interface»&lt;/i&gt;&lt;br&gt;IMoneyStorage" vertex="1">
           <mxGeometry height="164" width="274" x="1200" y="-5.1299999999999955" as="geometry" />
         </mxCell>
         <mxCell id="cell_20" parent="cls_8" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=4;rotatable=0;fillColor=none;strokeColor=none;fontSize=12;fontColor=#000000;whiteSpace=wrap;overflow=hidden;" value="+ Sum: int" vertex="1">
@@ -122,7 +122,7 @@
           <mxGeometry height="19" width="274" y="50" as="geometry" />
         </mxCell>
         <mxCell id="cls_14" parent="1" style="swimlane;collapsible=0;startSize=50;marginBottom=0;marginTop=0;html=1;fillColor=#CFE2F3;strokeColor=#1F4E79;rounded=1;align=center;verticalAlign=top;spacingLeft=8;spacingRight=8;fontSize=14;fontColor=#000000;fontStyle=1;dashed=1;fillColor=#FFFFFF;" value="&lt;i&gt;«interface»&lt;/i&gt;&lt;br&gt;IReceiptPrinter" vertex="1">
-          <mxGeometry height="88" width="274" x="1190" y="540" as="geometry" />
+          <mxGeometry height="88" width="274" x="670" y="352.37" as="geometry" />
         </mxCell>
         <mxCell id="cell_34" parent="cls_14" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=4;rotatable=0;fillColor=none;strokeColor=none;fontSize=12;fontColor=#000000;whiteSpace=wrap;overflow=hidden;" value="+ SaveWithdrawDoc(amount, card, date): String" vertex="1">
           <mxGeometry height="19" width="274" y="50" as="geometry" />
@@ -377,7 +377,7 @@
           <mxGeometry height="19" width="250" y="211" as="geometry" />
         </mxCell>
         <mxCell id="cls_29" parent="1" style="swimlane;collapsible=0;startSize=34;marginBottom=0;marginTop=0;html=1;fillColor=#FCE5CD;strokeColor=#8A4B08;rounded=1;align=center;verticalAlign=top;spacingLeft=8;spacingRight=8;fontSize=14;fontColor=#000000;fontStyle=1;" value="ExcelPrinter" vertex="1">
-          <mxGeometry height="97" width="250" x="2030" y="493" as="geometry" />
+          <mxGeometry height="97" width="250" x="130" y="424.87" as="geometry" />
         </mxCell>
         <mxCell id="cell_110" parent="cls_29" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=4;rotatable=0;fillColor=none;strokeColor=none;fontSize=12;fontColor=#000000;whiteSpace=wrap;overflow=hidden;" value="- outputPath: String" vertex="1">
           <mxGeometry height="19" width="250" y="34" as="geometry" />
@@ -897,20 +897,8 @@
         <mxCell id="m2VMDESBp3axFV2Q7S0M-7" parent="1" style="swimlane;collapsible=0;startSize=50;marginBottom=0;marginTop=0;html=1;fillColor=#CFE2F3;strokeColor=#1F4E79;rounded=1;align=center;verticalAlign=top;spacingLeft=8;spacingRight=8;fontSize=14;fontColor=#000000;fontStyle=1;dashed=1;fillColor=#FFFFFF;" value="&lt;i&gt;ILoadCardUC&lt;/i&gt;" vertex="1">
           <mxGeometry height="50" width="274" x="590" y="-139.31" as="geometry" />
         </mxCell>
-        <mxCell id="m2VMDESBp3axFV2Q7S0M-8" parent="1" style="swimlane;collapsible=0;startSize=50;marginBottom=0;marginTop=0;html=1;fillColor=#CFE2F3;strokeColor=#1F4E79;rounded=1;align=center;verticalAlign=top;spacingLeft=8;spacingRight=8;fontSize=14;fontColor=#000000;fontStyle=1;dashed=1;fillColor=#FFFFFF;" value="&lt;i&gt;IGetBalanceUC&lt;/i&gt;" vertex="1">
-          <mxGeometry height="50" width="274" x="990" y="-888.7" as="geometry" />
-        </mxCell>
-        <mxCell id="m2VMDESBp3axFV2Q7S0M-9" parent="1" style="swimlane;collapsible=0;startSize=50;marginBottom=0;marginTop=0;html=1;fillColor=#CFE2F3;strokeColor=#1F4E79;rounded=1;align=center;verticalAlign=top;spacingLeft=8;spacingRight=8;fontSize=14;fontColor=#000000;fontStyle=1;dashed=1;fillColor=#FFFFFF;" value="&lt;i&gt;IGetReceiptUC&lt;/i&gt;" vertex="1">
-          <mxGeometry height="50" width="274" x="990" y="-829.2" as="geometry" />
-        </mxCell>
-        <mxCell id="m2VMDESBp3axFV2Q7S0M-10" parent="1" style="swimlane;collapsible=0;startSize=50;marginBottom=0;marginTop=0;html=1;fillColor=#CFE2F3;strokeColor=#1F4E79;rounded=1;align=center;verticalAlign=top;spacingLeft=8;spacingRight=8;fontSize=14;fontColor=#000000;fontStyle=1;dashed=1;fillColor=#FFFFFF;" value="&lt;i&gt;IGetMoneyUC&lt;/i&gt;" vertex="1">
-          <mxGeometry height="50" width="274" x="990" y="-768.6300000000001" as="geometry" />
-        </mxCell>
-        <mxCell id="m2VMDESBp3axFV2Q7S0M-11" parent="1" style="swimlane;collapsible=0;startSize=50;marginBottom=0;marginTop=0;html=1;fillColor=#CFE2F3;strokeColor=#1F4E79;rounded=1;align=center;verticalAlign=top;spacingLeft=8;spacingRight=8;fontSize=14;fontColor=#000000;fontStyle=1;dashed=1;fillColor=#FFFFFF;" value="&lt;i&gt;IGetCardUC&lt;/i&gt;" vertex="1">
-          <mxGeometry height="50" width="274" x="990" y="-707.01" as="geometry" />
-        </mxCell>
-        <mxCell id="m2VMDESBp3axFV2Q7S0M-12" parent="1" style="swimlane;collapsible=0;startSize=50;marginBottom=0;marginTop=0;html=1;fillColor=#CFE2F3;strokeColor=#1F4E79;rounded=1;align=center;verticalAlign=top;spacingLeft=8;spacingRight=8;fontSize=14;fontColor=#000000;fontStyle=1;dashed=1;fillColor=#FFFFFF;" value="&lt;i&gt;ILoadCardUC&lt;/i&gt;" vertex="1">
-          <mxGeometry height="50" width="274" x="990" y="-647.94" as="geometry" />
+        <mxCell id="m2VMDESBp3axFV2Q7S0M-14" parent="1" style="swimlane;collapsible=0;startSize=50;marginBottom=0;marginTop=0;html=1;fillColor=#CFE2F3;strokeColor=#1F4E79;rounded=1;align=center;verticalAlign=top;spacingLeft=8;spacingRight=8;fontSize=14;fontColor=#000000;fontStyle=1;dashed=1;fillColor=#FFFFFF;" value="&lt;i&gt;ICourseAPI&lt;/i&gt;" vertex="1">
+          <mxGeometry height="50" width="274" x="1205" y="-606" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

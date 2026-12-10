@@ -68,4 +68,4 @@ public interface IMoneyStorageReloader
 /// <summary>
 /// Объединённый интерфейс хранилища наличных.
 /// </summary>
-public interface IMoneyStorageRepository : IMoneyStorageReader, IMoneyStorageWriter, IMoneyStorageReloader { }
+public interface IMoneyStorage : IMoneyStorageReader, IMoneyStorageWriter, IMoneyStorageReloader { }
