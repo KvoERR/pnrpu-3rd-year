@@ -148,7 +148,7 @@ def predict(image_path):
     img = Image.open(image_path).convert("L").resize((64, 64))
     tensor = transforms.ToTensor()(img)
     tensor = transforms.Normalize((mean,), (std,))(tensor)
-    tensor = tensor.unsqueeze(0).unsqueeze(0).to(device)
+    tensor = tensor.unsqueeze(0).to(device)
 
     with torch.no_grad():
         logits = model(tensor)
