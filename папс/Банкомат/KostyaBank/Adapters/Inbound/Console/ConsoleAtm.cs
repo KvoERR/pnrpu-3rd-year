@@ -225,10 +225,8 @@ public sealed class ConsoleAtm
             else
                 foreach (var card in cards)
                 {
-                    var masked = card.CardNumber.Length >= 4
-                        ? $"**** **** **** {card.CardNumber[^4..]}"
-                        : card.CardNumber;
-                    System.Console.WriteLine($"{masked}  {card.HolderName}  {card.Balance:C0}");
+                    var dto = _mapper.ToDto(card);
+                    System.Console.WriteLine($"{dto.MaskedCardNumber}  {dto.HolderName}  {dto.Balance:C0}");
                 }
 
             System.Console.WriteLine();
