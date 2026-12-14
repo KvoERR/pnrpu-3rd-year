@@ -1,0 +1,4 @@
+qua n = 20
+rule show(p "ok"), make [n]
+show
+show

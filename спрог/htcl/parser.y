@@ -108,6 +108,101 @@ void gen_push_div(int kind) {
     gen_items[gen_items_count].name = NULL;
     gen_items_count++;
 }
+
+/* --- Пользовательские функции (rule / func) --- */
+#define MAX_FUNCS  50
+#define MAX_PARAMS 16
+
+typedef struct {
+    char *tag;
+    char *value;
+} param_entry;
+
+typedef struct {
+    char *name;
+    param_entry params[MAX_PARAMS];
+    int param_count;
+    gen_item body[MAX_ITEMS];
+    int body_count;
+} func_entry;
+
+func_entry func_table[MAX_FUNCS];
+int func_count = 0;
+
+func_entry *cur_func = NULL;
+
+func_entry *func_find(const char *name) {
+    for (int i = 0; i < func_count; i++) {
+        if (strcmp(func_table[i].name, name) == 0)
+            return &func_table[i];
+    }
+    return NULL;
+}
+
+void func_begin(const char *name) {
+    if (func_count >= MAX_FUNCS) {
+        fprintf(stderr, "Слишком много функций\n");
+        cur_func = NULL;
+        return;
+    }
+    cur_func = &func_table[func_count++];
+    cur_func->name = strdup(name);
+    cur_func->param_count = 0;
+    cur_func->body_count = 0;
+}
+
+void func_add_param(const char *tag, const char *value) {
+    if (!cur_func || cur_func->param_count >= MAX_PARAMS) return;
+    cur_func->params[cur_func->param_count].tag = strdup(tag);
+    cur_func->params[cur_func->param_count].value = strdup(value);
+    cur_func->param_count++;
+}
+
+void func_body_var(const char *name) {
+    if (!cur_func || cur_func->body_count >= MAX_ITEMS) return;
+    cur_func->body[cur_func->body_count].kind = 0;
+    cur_func->body[cur_func->body_count].name = strdup(name);
+    cur_func->body_count++;
+}
+
+void func_body_div(int kind) {
+    if (!cur_func || cur_func->body_count >= MAX_ITEMS) return;
+    cur_func->body[cur_func->body_count].kind = kind;
+    cur_func->body[cur_func->body_count].name = NULL;
+    cur_func->body_count++;
+}
+
+void func_end(void) {
+    cur_func = NULL;
+}
+
+void func_call(const char *name) {
+    func_entry *f = func_find(name);
+    if (!f) {
+        fprintf(stderr, "Функция не найдена: %s\n", name);
+        return;
+    }
+
+    for (int i = 0; i < f->param_count; i++) {
+        emit("<%s>%s</%s>\n", f->params[i].tag, f->params[i].value, f->params[i].tag);
+    }
+
+    for (int i = 0; i < f->body_count; i++) {
+        gen_item *it = &f->body[i];
+        if (it->kind == 1) {
+            emit("<div>\n");
+        } else if (it->kind == 2) {
+            emit("</div>\n");
+        } else {
+            sym_entry *e = sym_find_by_name(it->name);
+            if (e) {
+                emit("<%s>%s</%s>\n", e->tag, e->value, e->tag);
+            } else {
+                fprintf(stderr, "Переменная не найдена: %s\n", it->name);
+            }
+        }
+    }
+}
 %}
 
 %union {
@@ -126,6 +221,7 @@ void gen_push_div(int kind) {
 
 %token TOK_IF TOK_ELSE
 %token TOK_GEN
+%token TOK_FUNC
 %token TOK_GT TOK_LT TOK_GTE TOK_LTE TOK_EQ TOK_NEQ
 %token TOK_P TOK_H1 TOK_QUA TOK_MAKE TOK_ASSIGN
 
@@ -178,6 +274,12 @@ stmt:
               emit_items();
           gen_items_count = 0;
       }
+
+    | TOK_FUNC TOK_IDENT '(' { func_begin($2); } param_list ')' ',' func_body
+      { func_end(); free($2); }
+
+    | TOK_IDENT
+      { func_call($1); free($1); }
 ;
 
 assign:
@@ -272,6 +374,47 @@ name_item:
       {
           if (in_gen) gen_push_div(2); else emit("</div>\n");
       }
+;
+
+param_list:
+      /* пусто */
+    | params
+;
+
+params:
+      param
+    | params ',' param
+;
+
+param:
+      TOK_P TOK_STRING
+      { func_add_param("p", $2); free($2); }
+    | TOK_H1 TOK_STRING
+      { func_add_param("h1", $2); free($2); }
+    | TOK_QUA TOK_NUMBER
+      {
+          char buf[64];
+          sprintf(buf, "%d", $2);
+          func_add_param("qua", buf);
+      }
+;
+
+func_body:
+      TOK_MAKE func_name_list
+;
+
+func_name_list:
+      func_name_item
+    | func_name_list func_name_item
+;
+
+func_name_item:
+      TOK_IDENT
+      { func_body_var($1); free($1); }
+    | '['
+      { func_body_div(1); }
+    | ']'
+      { func_body_div(2); }
 ;
 
 %%

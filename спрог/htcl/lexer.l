@@ -24,6 +24,8 @@ static char *str_dup(const char *s) {
 "gen"               { return TOK_GEN; }
 "if"                { return TOK_IF; }
 "else"              { return TOK_ELSE; }
+"func"              { return TOK_FUNC; }
+"rule"              { return TOK_FUNC; }
 
 [a-zA-Z_][a-zA-Z0-9_]* {
                         yylval.str = str_dup(yytext);
@@ -55,6 +57,8 @@ static char *str_dup(const char *s) {
 
 "="                 { return TOK_ASSIGN; }
 ","                 { return ','; }
+"("                 { return '('; }
+")"                 { return ')'; }
 "["                 { return '['; }
 "]"                 { return ']'; }
 
