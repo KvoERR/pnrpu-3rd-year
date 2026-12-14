@@ -60,17 +60,18 @@ extern int yydebug;
     TOK_IF = 261,                  /* TOK_IF  */
     TOK_ELSE = 262,                /* TOK_ELSE  */
     TOK_GEN = 263,                 /* TOK_GEN  */
-    TOK_GT = 264,                  /* TOK_GT  */
-    TOK_LT = 265,                  /* TOK_LT  */
-    TOK_GTE = 266,                 /* TOK_GTE  */
-    TOK_LTE = 267,                 /* TOK_LTE  */
-    TOK_EQ = 268,                  /* TOK_EQ  */
-    TOK_NEQ = 269,                 /* TOK_NEQ  */
-    TOK_P = 270,                   /* TOK_P  */
-    TOK_H1 = 271,                  /* TOK_H1  */
-    TOK_QUA = 272,                 /* TOK_QUA  */
-    TOK_MAKE = 273,                /* TOK_MAKE  */
-    TOK_ASSIGN = 274               /* TOK_ASSIGN  */
+    TOK_FUNC = 264,                /* TOK_FUNC  */
+    TOK_GT = 265,                  /* TOK_GT  */
+    TOK_LT = 266,                  /* TOK_LT  */
+    TOK_GTE = 267,                 /* TOK_GTE  */
+    TOK_LTE = 268,                 /* TOK_LTE  */
+    TOK_EQ = 269,                  /* TOK_EQ  */
+    TOK_NEQ = 270,                 /* TOK_NEQ  */
+    TOK_P = 271,                   /* TOK_P  */
+    TOK_H1 = 272,                  /* TOK_H1  */
+    TOK_QUA = 273,                 /* TOK_QUA  */
+    TOK_MAKE = 274,                /* TOK_MAKE  */
+    TOK_ASSIGN = 275               /* TOK_ASSIGN  */
   };
   typedef enum yytokentype yytoken_kind_t;
 #endif
@@ -79,7 +80,7 @@ extern int yydebug;
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 113 "parser.y"
+#line 208 "parser.y"
 
     char *str;
     int   num;
@@ -90,7 +91,7 @@ union YYSTYPE
         char *value;
     } assign;
 
-#line 94 "parser.tab.h"
+#line 95 "parser.tab.h"
 
 };
 typedef union YYSTYPE YYSTYPE;
