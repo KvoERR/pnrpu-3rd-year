@@ -1,6 +1,7 @@
 import base64
 import json
 import os
+import random
 import re
 import uuid
 
@@ -8,6 +9,17 @@ import flet as ft
 from PIL import Image
 
 from test_renderer import render_test_png
+
+RANDOM_RANGE = re.compile(r"\$r\(\s*(-?\d+)\s*;\s*(-?\d+)\s*\)")
+
+
+def substitute_random(text: str) -> str:
+    def repl(m):
+        a, b = int(m.group(1)), int(m.group(2))
+        lo, hi = min(a, b), max(a, b)
+        return str(random.randint(lo, hi))
+
+    return RANDOM_RANGE.sub(repl, text)
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 OUT_DIR = os.path.join(BASE_DIR, "output")
@@ -211,7 +223,7 @@ def main(page: ft.Page):
         page.update()
 
     def render_variant(test, variant, index) -> str | None:
-        questions = [q.strip() for q in (variant.get("questions") or "").splitlines() if q.strip()]
+        questions = [substitute_random(q.strip()) for q in (variant.get("questions") or "").splitlines() if q.strip()]
         if not questions:
             snack("Добавьте хотя бы один вопрос — иначе картинка получится пустой.", ft.Colors.RED_400)
             return None

@@ -63,6 +63,18 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import kotlin.random.Random
+
+private val RANDOM_RANGE = Regex("""\${'$'}r\(\s*(-?\d+)\s*;\s*(-?\d+)\s*\)""")
+
+private fun substituteRandom(text: String, random: Random = Random): String =
+    RANDOM_RANGE.replace(text) { m ->
+        val a = m.groupValues[1].toIntOrNull() ?: 0
+        val b = m.groupValues[2].toIntOrNull() ?: 0
+        val lo = minOf(a, b)
+        val hi = maxOf(a, b)
+        (lo + random.nextInt(hi - lo + 1)).toString()
+    }
 
 private val INVALID_CHARS = Regex("[\\\\/:*?\"<>|\\r\\n\\t]+")
 
@@ -150,6 +162,37 @@ fun App() {
         scope.launch { snackbarHost.showSnackbar(message) }
     }
 
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) {
+            try {
+                val json = Store.exportJson(context, tests.toList())
+                context.contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray(Charsets.UTF_8)) }
+                snack("Тесты экспортированы")
+            } catch (_: Exception) {
+                snack("Не удалось сохранить файл")
+            }
+        }
+    }
+
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            try {
+                val text = context.contentResolver.openInputStream(uri)
+                    ?.use { it.readBytes().toString(Charsets.UTF_8) } ?: ""
+                val imported = Store.importJson(context, text)
+                if (imported.isEmpty()) {
+                    snack("В файле не найдено тестов")
+                } else {
+                    tests.addAll(imported)
+                    persist()
+                    snack("Импортировано тестов: ${imported.size}")
+                }
+            } catch (_: Exception) {
+                snack("Не удалось импортировать: файл повреждён")
+            }
+        }
+    }
+
     BackHandler(enabled = selectedId != null) { selectedId = null }
 
     Scaffold(snackbarHost = { SnackbarHost(snackbarHost) }) { padding ->
@@ -176,6 +219,8 @@ fun App() {
                         persist()
                         if (selectedId == test.id) selectedId = null
                     },
+                    onExport = { exportLauncher.launch("tests.json") },
+                    onImport = { importLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) },
                 )
             } else {
                 val test = tests.firstOrNull { it.id == current }
@@ -201,15 +246,19 @@ private fun TestListScreen(
     onSelect: (String) -> Unit,
     onAdd: () -> Unit,
     onDelete: (TestData) -> Unit,
+    onExport: () -> Unit,
+    onImport: () -> Unit,
 ) {
     var confirmDelete by remember { mutableStateOf<TestData?>(null) }
 
     Column(Modifier.fillMaxSize()) {
         Row(
-            Modifier.fillMaxWidth().padding(16.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text("Тесты", fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            TextButton(onClick = onExport) { Text("Экспорт") }
+            TextButton(onClick = onImport) { Text("Импорт") }
             Button(onClick = onAdd) { Text("+ Тест") }
         }
         HorizontalDivider()
@@ -296,7 +345,10 @@ private fun TestEditorScreen(
     }
 
     fun renderVariant(v: VariantData, index: Int) {
-        val questions = v.questions.lines().map { it.trim() }.filter { it.isNotEmpty() }
+        val questions = v.questions.lines()
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .map { substituteRandom(it) }
         if (questions.isEmpty()) {
             onSnack("Добавьте хотя бы один вопрос — иначе картинка получится пустой.")
             return
@@ -470,7 +522,8 @@ private fun VariantCard(
 
 @Composable
 private fun PreviewBlock(path: String, onShare: () -> Unit) {
-    val bmp = remember(path) {
+    val stamp = File(path).lastModified()
+    val bmp = remember(path, stamp) {
         if (File(path).exists()) BitmapFactory.decodeFile(path) else null
     }
     if (bmp == null) {

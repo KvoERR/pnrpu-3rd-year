@@ -78,7 +78,7 @@ def render_test_png(output_path: str, *, title: str, questions: list[str],
     bottom = height - TAPE_MARGIN
     text_width = COLUMN_WIDTH - 2 * SIDE_MARGIN
     caption_gap = 6
-    caption_step = 46
+    caption_step = 46 + 8
 
     font_title = _font(TITLE_FONT, bold=True)
     font_q = _font(QUESTION_FONT)
@@ -138,7 +138,7 @@ def render_test_png(output_path: str, *, title: str, questions: list[str],
         caption = f"Рисунок {figure_no}"
         cap_w = probe.textlength(caption, font=font_caption)
         plan.append(("caption", x + (COLUMN_WIDTH - cap_w) / 2, y, caption))
-        y += caption_step + 8
+        y += caption_step
         last_column_x = x
 
     width = last_column_x + COLUMN_WIDTH + SIDE_MARGIN

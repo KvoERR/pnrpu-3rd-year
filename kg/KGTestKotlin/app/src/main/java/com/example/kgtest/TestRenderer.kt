@@ -111,7 +111,8 @@ object TestRenderer {
             y += 10
         }
 
-        val maxPicHeight = bottom - TAPE_MARGIN - CAPTION_GAP - CAPTION_STEP
+        val captionAdvance = CAPTION_STEP + 8
+        val maxPicHeight = bottom - TAPE_MARGIN - CAPTION_GAP - captionAdvance
         val paths = buildList {
             if (!picture.isNullOrEmpty()) add(picture)
             pictures.forEach { if (it.isNotEmpty()) add(it) }
@@ -119,13 +120,13 @@ object TestRenderer {
         var figureNo = 0
         for (path in paths) {
             val pic = loadPicture(assets, path, textWidth, maxPicHeight) ?: continue
-            if (y + pic.height + CAPTION_GAP + CAPTION_STEP > bottom && y > TAPE_MARGIN) newColumn()
+            if (y + pic.height + CAPTION_GAP + captionAdvance > bottom && y > TAPE_MARGIN) newColumn()
             figureNo++
             val px = (x + (columnWidth - pic.width) / 2.0).roundToInt()
             val py = y
             ops.add { c -> c.drawBitmap(pic, px.toFloat(), py.toFloat(), null) }
             y += pic.height + CAPTION_GAP
-            addText("Рисунок $figureNo", fCaption, true, CAPTION_STEP + 8)
+            addText("Рисунок $figureNo", fCaption, true, captionAdvance)
         }
 
         val width = (lastColumnX + columnWidth + SIDE_MARGIN).roundToInt()

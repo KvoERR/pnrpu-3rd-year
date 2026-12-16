@@ -1,6 +1,7 @@
 package com.example.kgtest
 
 import android.content.Context
+import android.util.Base64
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -99,5 +100,91 @@ object Store {
             dataFile(context).writeText(root.toString(2), Charsets.UTF_8)
         } catch (_: Exception) {
         }
+    }
+
+    fun exportJson(context: Context, tests: List<TestData>): String {
+        val root = JSONObject()
+        val arr = JSONArray()
+        for (t in tests) {
+            val to = JSONObject()
+            to.put("id", t.id)
+            to.put("title", t.title)
+            val varr = JSONArray()
+            for (v in t.variants) {
+                val vo = JSONObject()
+                vo.put("id", v.id)
+                vo.put("questions", v.questions)
+                val parr = JSONArray()
+                for (p in v.pictures) {
+                    val f = File(p)
+                    if (f.exists()) {
+                        val bytes = f.readBytes()
+                        val mime = when (f.extension.lowercase()) {
+                            "jpg", "jpeg" -> "jpeg"
+                            "webp" -> "webp"
+                            "gif" -> "gif"
+                            "bmp" -> "bmp"
+                            else -> "png"
+                        }
+                        parr.put("data:image/$mime;base64," + Base64.encodeToString(bytes, Base64.NO_WRAP))
+                    }
+                }
+                vo.put("pictures", parr)
+                varr.put(vo)
+            }
+            to.put("variants", varr)
+            arr.put(to)
+        }
+        root.put("tests", arr)
+        return root.toString(2)
+    }
+
+    private fun extensionFromMime(mime: String): String = when (mime.lowercase()) {
+        "image/jpeg", "image/jpg" -> "jpg"
+        "image/webp" -> "webp"
+        "image/gif" -> "gif"
+        "image/bmp" -> "bmp"
+        else -> "png"
+    }
+
+    fun importJson(context: Context, content: String): List<TestData> {
+        val root = JSONObject(content)
+        val arr = root.optJSONArray("tests") ?: return emptyList()
+        val picDir = File(context.filesDir, "pictures").apply { mkdirs() }
+        val result = mutableListOf<TestData>()
+        for (i in 0 until arr.length()) {
+            val obj = arr.optJSONObject(i) ?: continue
+            val test = TestData(newId(), obj.optString("title"))
+            val vars = obj.optJSONArray("variants") ?: continue
+            for (j in 0 until vars.length()) {
+                val vo = vars.optJSONObject(j) ?: continue
+                val v = VariantData(newId(), questions = vo.optString("questions"))
+                val pics = vo.optJSONArray("pictures")
+                if (pics != null) {
+                    for (k in 0 until pics.length()) {
+                        val s = pics.optString(k).trim()
+                        if (s.isEmpty()) continue
+                        if (s.startsWith("data:image/")) {
+                            val comma = s.indexOf(',')
+                            if (comma < 0) continue
+                            val header = s.substring(5, comma)
+                            val mime = header.substringBefore(';')
+                            try {
+                                val bytes = Base64.decode(s.substring(comma + 1), Base64.DEFAULT)
+                                val f = File(picDir, "${newId()}.${extensionFromMime(mime)}")
+                                f.writeBytes(bytes)
+                                v.pictures.add(f.absolutePath)
+                            } catch (_: Exception) {
+                            }
+                        } else if (File(s).exists()) {
+                            v.pictures.add(s)
+                        }
+                    }
+                }
+                test.variants.add(v)
+            }
+            if (test.variants.isNotEmpty()) result.add(test)
+        }
+        return result
     }
 }
