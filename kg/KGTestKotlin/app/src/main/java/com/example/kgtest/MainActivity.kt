@@ -1,10 +1,14 @@
 package com.example.kgtest
 
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.graphics.BitmapFactory
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.os.Environment
+import android.provider.MediaStore
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -114,13 +118,47 @@ private fun copyPictures(context: Context, variant: VariantData, uris: List<Uri>
     return added
 }
 
+private fun publishToGallery(context: Context, file: File): Uri? {
+    if (!file.exists()) return null
+    val resolver = context.contentResolver
+    val values = ContentValues().apply {
+        put(MediaStore.Images.Media.DISPLAY_NAME, file.name)
+        put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/KGTest")
+            put(MediaStore.Images.Media.IS_PENDING, 1)
+        }
+    }
+    var uri: Uri? = null
+    try {
+        uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: return null
+        resolver.openOutputStream(uri)?.use { out ->
+            file.inputStream().use { it.copyTo(out) }
+        } ?: run {
+            resolver.delete(uri, null, null)
+            return null
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val done = ContentValues().apply { put(MediaStore.Images.Media.IS_PENDING, 0) }
+            resolver.update(uri, done, null, null)
+        }
+        return uri
+    } catch (_: Exception) {
+        try {
+            if (uri != null) resolver.delete(uri, null, null)
+        } catch (_: Exception) {
+        }
+        return null
+    }
+}
+
 private fun shareFile(context: Context, path: String) {
     val file = File(path)
     if (!file.exists()) return
     try {
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
         val intent = Intent(Intent.ACTION_SEND).apply {
-            type = "image/png"
+            type = "image/*"
             putExtra(Intent.EXTRA_STREAM, uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
@@ -345,7 +383,7 @@ private fun TestEditorScreen(
     }
 
     fun renderVariant(v: VariantData, index: Int) {
-        val questions = v.questions.lines()
+        val questions = Store.normalizeQuestionsText(v.questions).lines()
             .map { it.trim() }
             .filter { it.isNotEmpty() }
             .map { substituteRandom(it) }
@@ -365,6 +403,7 @@ private fun TestEditorScreen(
                         questions = questions,
                         pictures = v.pictures.toList(),
                     )
+                    publishToGallery(context, out)
                     out.absolutePath
                 } catch (_: Exception) {
                     null

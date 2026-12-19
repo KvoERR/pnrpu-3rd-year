@@ -27,6 +27,20 @@ object Store {
 
     private fun dataFile(context: Context): File = File(context.filesDir, FILE_NAME)
 
+    fun normalizeQuestionsText(text: String): String {
+        val trimmed = text.trim()
+        if (trimmed.startsWith("[") && trimmed.endsWith("]")) {
+            try {
+                val arr = JSONArray(trimmed)
+                val lines = mutableListOf<String>()
+                for (i in 0 until arr.length()) lines.add(arr.optString(i))
+                return lines.joinToString("\n")
+            } catch (_: Exception) {
+            }
+        }
+        return text
+    }
+
     private fun readQuestions(obj: JSONObject): String {
         return when (val value = obj.opt("questions")) {
             is JSONArray -> {
@@ -34,7 +48,7 @@ object Store {
                 for (i in 0 until value.length()) lines.add(value.optString(i))
                 lines.joinToString("\n")
             }
-            is String -> value
+            is String -> normalizeQuestionsText(value)
             else -> ""
         }
     }

@@ -46,6 +46,22 @@ def new_test(title: str) -> dict:
     }
 
 
+def normalize_questions(value) -> str:
+    if isinstance(value, list):
+        return "\n".join(str(q) for q in value)
+    if isinstance(value, str):
+        s = value.strip()
+        if s.startswith("[") and s.endswith("]"):
+            try:
+                parsed = json.loads(s)
+                if isinstance(parsed, list):
+                    return "\n".join(str(q) for q in parsed)
+            except (ValueError, TypeError):
+                pass
+        return value
+    return ""
+
+
 def migrate_pictures(data: dict) -> dict:
     for test in data.get("tests", []):
         for variant in test.get("variants", []):
@@ -56,11 +72,7 @@ def migrate_pictures(data: dict) -> dict:
             if legacy and legacy not in pics:
                 pics.insert(0, legacy)
             variant["pictures"] = [p for p in pics if p]
-            questions = variant.get("questions")
-            if isinstance(questions, list):
-                variant["questions"] = "\n".join(str(q) for q in questions)
-            elif not isinstance(questions, str):
-                variant["questions"] = ""
+            variant["questions"] = normalize_questions(variant.get("questions"))
     return data
 
 
@@ -228,7 +240,7 @@ def main(page: ft.Page):
         page.update()
 
     def render_variant(test, variant, index) -> str | None:
-        questions = [substitute_random(q.strip()) for q in (variant.get("questions") or "").splitlines() if q.strip()]
+        questions = [substitute_random(q.strip()) for q in normalize_questions(variant.get("questions")).splitlines() if q.strip()]
         if not questions:
             snack("Добавьте хотя бы один вопрос — иначе картинка получится пустой.", ft.Colors.RED_400)
             return None
