@@ -56,6 +56,11 @@ def migrate_pictures(data: dict) -> dict:
             if legacy and legacy not in pics:
                 pics.insert(0, legacy)
             variant["pictures"] = [p for p in pics if p]
+            questions = variant.get("questions")
+            if isinstance(questions, list):
+                variant["questions"] = "\n".join(str(q) for q in questions)
+            elif not isinstance(questions, str):
+                variant["questions"] = ""
     return data
 
 

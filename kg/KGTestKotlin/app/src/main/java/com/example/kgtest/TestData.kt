@@ -27,6 +27,24 @@ object Store {
 
     private fun dataFile(context: Context): File = File(context.filesDir, FILE_NAME)
 
+    private fun readQuestions(obj: JSONObject): String {
+        return when (val value = obj.opt("questions")) {
+            is JSONArray -> {
+                val lines = mutableListOf<String>()
+                for (i in 0 until value.length()) lines.add(value.optString(i))
+                lines.joinToString("\n")
+            }
+            is String -> value
+            else -> ""
+        }
+    }
+
+    private fun questionsToJson(text: String): JSONArray {
+        val arr = JSONArray()
+        text.split("\n").forEach { arr.put(it) }
+        return arr
+    }
+
     fun load(context: Context): List<TestData> {
         val file = dataFile(context)
         if (file.exists()) {
@@ -54,7 +72,7 @@ object Store {
                     val vo = vars.optJSONObject(j) ?: continue
                     val v = VariantData(
                         id = vo.optString("id").ifBlank { newId() },
-                        questions = vo.optString("questions"),
+                        questions = readQuestions(vo),
                         image = vo.optString("image").takeIf { it.isNotBlank() && it != "null" },
                     )
                     val pics = vo.optJSONArray("pictures")
@@ -113,7 +131,7 @@ object Store {
             for (v in t.variants) {
                 val vo = JSONObject()
                 vo.put("id", v.id)
-                vo.put("questions", v.questions)
+                vo.put("questions", questionsToJson(v.questions))
                 val parr = JSONArray()
                 for (p in v.pictures) {
                     val f = File(p)
@@ -158,7 +176,7 @@ object Store {
             val vars = obj.optJSONArray("variants") ?: continue
             for (j in 0 until vars.length()) {
                 val vo = vars.optJSONObject(j) ?: continue
-                val v = VariantData(newId(), questions = vo.optString("questions"))
+                val v = VariantData(newId(), questions = readQuestions(vo))
                 val pics = vo.optJSONArray("pictures")
                 if (pics != null) {
                     for (k in 0 until pics.length()) {
