@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 [
   {
     "id": 1,
@@ -43,3 +44,32 @@
     ]
   }
 ]
+=======
+{
+  "tests": [
+    {
+      "id": "233773604e9842e68067904e26e48284",
+      "title": "Тест 8",
+      "subject": "",
+      "class_name": "",
+      "a4": true,
+      "variants": [
+        {
+          "id": "51493926c4a847b393947f88a4000d1a",
+          "questions": [
+            "1. Что видитт плоскатик? (Рис. 1)",
+            "2. Нарисуйте 3 итерации фрактала \"Огонь\"",
+            "3. Нарисуйте Фрактал Коха. В чём парадокс?",
+            "4. AAABBB. AB=BA",
+            "5. Свойства размерности, рисунки"
+          ],
+          "image": "c:\\Xtorage\\pnrpu-3rd-year\\kg\\KGTestGenerator\\output\\Тест 8_вариант1.png",
+          "pictures": [
+            "C:\\Users\\kostyan\\Downloads\\images (3).jpg"
+          ]
+        }
+      ]
+    }
+  ]
+}
+>>>>>>> 5d7ae1efbfd6b9e504bbdd03da2133d9366100aa
