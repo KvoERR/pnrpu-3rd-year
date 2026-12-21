@@ -1,3 +1,50 @@
+<<<<<<< HEAD
+[
+  {
+    "id": 1,
+    "title": "Новый тест",
+    "subject": "13",
+    "class_name": "13",
+    "a4": true,
+    "variants": [
+      {
+        "label": "Вариант 1",
+        "questions": [
+          "Вопрос 1",
+          "Вопрос 2"
+        ]
+      },
+      {
+        "label": "Вариант 2",
+        "questions": [
+          "Другой вопрос"
+        ]
+      },
+      {
+        "label": "Вариант 3",
+        "questions": []
+      },
+      {
+        "label": "Вариант 4",
+        "questions": []
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "title": "Новый тест",
+    "subject": "",
+    "class_name": "",
+    "a4": true,
+    "variants": [
+      {
+        "label": "Вариант 1",
+        "questions": []
+      }
+    ]
+  }
+]
+=======
 {
   "tests": [
     {
@@ -25,3 +72,4 @@
     }
   ]
 }
+>>>>>>> 5d7ae1efbfd6b9e504bbdd03da2133d9366100aa
