@@ -13,6 +13,9 @@ class Arm2D:
         self.L2 = 1.0
         self.L3 = 0.7
 
+    RETRACTED_L1 = 0.6
+    EXTENDED_L1 = 2.5
+
     def points(self):
         x0, y0 = self.base_x, 0.0
         x1 = x0 + self.L1 * cos(self.theta1)
@@ -27,6 +30,7 @@ arm = Arm2D()
 keys = set()
 step = radians(5)
 base_step = 0.05
+length_step = 0.02
 
 fig, ax = plt.subplots(figsize=(10, 6))
 
@@ -49,7 +53,7 @@ base_marker, = ax.plot([arm.base_x], [0], 's', markersize=10,
 
 title = ax.set_title("")
 hint_text = ax.text(0.02, 0.98,
-                    "← → основание\n1 2 плечо\n3 4 локоть\n5 6 кисть\nR сброс",
+                    "← → основание\n1 2 плечо\n3 4 локоть\n5 6 кисть\n7 8 длина плеча\nR сброс",
                     transform=ax.transAxes, va='top', fontsize=9,
                     bbox=dict(boxstyle='round', fc='lightyellow'))
 
@@ -70,16 +74,20 @@ def update(_):
     if '4' in keys: arm.theta2 -= step
     if '5' in keys: arm.theta3 += step
     if '6' in keys: arm.theta3 -= step
+    if '7' in keys: arm.L1 += length_step
+    if '8' in keys: arm.L1 -= length_step
     if 'r' in keys:
         arm.base_x = 0.0
         arm.theta1 = radians(30)
         arm.theta2 = radians(-60)
         arm.theta3 = radians(45)
+        arm.L1 = 1.2
         keys.discard('r')
     arm.base_x = np.clip(arm.base_x, -3.5, 3.5)
     arm.theta1 = np.clip(arm.theta1, -np.pi/2, np.pi)
     arm.theta2 = np.clip(arm.theta2, -np.pi, 0)
     arm.theta3 = np.clip(arm.theta3, -np.pi, np.pi)
+    arm.L1 = np.clip(arm.L1, arm.RETRACTED_L1, arm.EXTENDED_L1)
 
     p = arm.points()
     x = [q[0] for q in p]
@@ -92,6 +100,7 @@ def update(_):
     base_marker.set_data([arm.base_x], [0])
 
     title.set_text(f"X={arm.base_x:+.2f}   "
+                   f"L1={arm.L1:.2f}   "
                    f"θ1={np.degrees(arm.theta1):+.0f}°   "
                    f"θ2={np.degrees(arm.theta2):+.0f}°   "
                    f"θ3={np.degrees(arm.theta3):+.0f}°")

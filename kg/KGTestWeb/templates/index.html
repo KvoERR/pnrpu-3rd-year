@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Главная{% endblock %}
+{% block content %}
+<h1>Генерация и получение теста</h1>
+<div class="grid-2">
+  <section class="card">
+    <h2>Сгенерировать тест</h2>
+    <p class="muted">Выберите номер теста — будет сгенерирован уникальный код.</p>
+    <form method="post" action="{{ url_for('generate') }}">
+      <label for="test_number">Номер теста</label>
+      <select id="test_number" name="test_number" required>
+        {% for n in test_numbers %}
+          <option value="{{ n }}">Тест №{{ n }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary">Сгенерировать тест</button>
+    </form>
+  </section>
+  <section class="card">
+    <h2>Получить тест по коду</h2>
+    <p class="muted">Введите код, который выдал генератор теста.</p>
+    <form method="post" action="{{ url_for('find') }}">
+      <label for="code">Код теста</label>
+      <input id="code" name="code" type="text" placeholder="Например, A1B2C3D4" required autocomplete="off">
+      <button type="submit" class="btn btn-primary">Открыть тест</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

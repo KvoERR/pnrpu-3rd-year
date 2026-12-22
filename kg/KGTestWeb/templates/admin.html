@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Админ{% endblock %}
+{% block content %}
+{% if not session.get('admin') %}
+<section class="card login-card">
+  <h1>Вход в админку</h1>
+  <form method="post" action="{{ url_for('admin_login') }}">
+    <label for="password">Пароль</label>
+    <input id="password" name="password" type="password" required autofocus>
+    <button type="submit" class="btn btn-primary">Войти</button>
+  </form>
+</section>
+{% elif not found %}
+<h1>Админка</h1>
+<section class="card">
+  <h2>Проверка ответа по коду</h2>
+  <p class="muted">Введите код теста, чтобы открыть страницу с ответами и выставить оценки.</p>
+  <form method="get" action="{{ url_for('admin_lookup') }}" id="lookup">
+    <input name="code" id="lookup-code" type="text" placeholder="Код теста" required autofocus>
+    <button type="submit" class="btn btn-primary">Открыть</button>
+  </form>
+  <form method="post" action="{{ url_for('admin_logout') }}">
+    <button type="submit" class="btn btn-ghost">Выйти</button>
+  </form>
+</section>
+{% else %}
+<div class="test-head">
+  <div>
+    <h1>Проверка теста №{{ entry.test_number }}</h1>
+    <p class="muted">Код: <strong class="code-badge">{{ entry.code }}</strong> · создан {{ entry.created_at }}
+      · отправок: {{ entry.submissions|length }}{% if latest %} · последняя {{ latest.submitted_at }}{% endif %}
+    </p>
+  </div>
+  <div class="test-head-actions">
+    <a class="btn btn-ghost" href="{{ url_for('admin_index') }}">← К списку</a>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat"><span class="stat-num">{{ correct }}/{{ total }}</span><span class="stat-label">верно</span></div>
+  <div class="stat"><span class="stat-num">{{ graded }}/{{ total }}</span><span class="stat-label">проверено</span></div>
+  <div class="stat"><span class="stat-num">{{ entry.submissions|length }}</span><span class="stat-label">отправок</span></div>
+</div>
+
+{% if not latest %}
+<p class="muted">Студент ещё не отправил ответы.</p>
+{% endif %}
+
+{% for q in entry.questions %}
+  <div class="question">
+    <p class="question-num">Вопрос {{ loop.index }}</p>
+    <p class="question-text">{{ q.text }}</p>
+    <div class="answer-block">
+      <p class="answer-label">Ответ студента</p>
+      <p class="answer-text">{% if latest and loop.index0 < latest.answers|length and latest.answers[loop.index0] %}{{ latest.answers[loop.index0] }}{% else %}<span class="muted">—</span>{% endif %}</p>
+    </div>
+    <form method="post" action="{{ url_for('admin_check', code=entry.code) }}" class="grade-row">
+      <input type="hidden" name="idx" value="{{ loop.index0 }}">
+      {% set grade = entry.grades.get(loop.index0|string) %}
+      <button type="submit" name="action" value="correct" class="btn btn-sm {% if grade %}btn-success{% else %}btn-ghost{% endif %}">Верно</button>
+      <button type="submit" name="action" value="incorrect" class="btn btn-sm {% if grade is not none and not grade %}btn-danger{% else %}btn-ghost{% endif %}">Неверно</button>
+      <button type="submit" name="action" value="clear" class="btn btn-sm btn-ghost">Сбросить</button>
+    </form>
+  </div>
+{% endfor %}
+{% endif %}
+{% endblock %}
