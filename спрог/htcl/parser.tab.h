@@ -71,7 +71,8 @@ extern int yydebug;
     TOK_H1 = 272,                  /* TOK_H1  */
     TOK_QUA = 273,                 /* TOK_QUA  */
     TOK_MAKE = 274,                /* TOK_MAKE  */
-    TOK_ASSIGN = 275               /* TOK_ASSIGN  */
+    TOK_ASSIGN = 275,              /* TOK_ASSIGN  */
+    IF_END = 276                   /* IF_END  */
   };
   typedef enum yytokentype yytoken_kind_t;
 #endif
@@ -80,7 +81,7 @@ extern int yydebug;
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 208 "parser.y"
+#line 430 "parser.y"
 
     char *str;
     int   num;
@@ -91,7 +92,14 @@ union YYSTYPE
         char *value;
     } assign;
 
-#line 95 "parser.tab.h"
+    struct {
+        char *name;
+        int   op;   /* 1: >, 2: <, 3: >=, 4: <=, 5: ==, 6: != */
+        int   num;  /* числовая константа (для сравнения чисел) */
+        char *str;  /* строковая константа (NULL - число) */
+    } cond;
+
+#line 103 "parser.tab.h"
 
 };
 typedef union YYSTYPE YYSTYPE;

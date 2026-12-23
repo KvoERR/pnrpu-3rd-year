@@ -1,3 +1,3 @@
 p age = "20"
-func age_func(p "20"), make age
-age_func
+rule age_func(p age), make age
+age_func("20")

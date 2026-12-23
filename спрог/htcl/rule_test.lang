@@ -1,4 +1,4 @@
 qua n = 20
-rule show(p "ok"), make [n]
-show
-show
+rule show(p x), make [n] x
+show("ok")
+show("ok")
