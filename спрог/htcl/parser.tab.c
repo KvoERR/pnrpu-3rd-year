@@ -309,7 +309,7 @@ void func_add_assign(const char *tag, const char *name, const char *value) {
     s->asg.value = strdup(value);
 }
 
-void func_add_output(int times) {
+void func_add_make(int times) {
     func_stmt *s = func_new_stmt(times == 1 ? 2 : 3);
     if (s) {
         s->item_count = cur_items_count;
@@ -964,13 +964,13 @@ static const yytype_int8 yytranslate[] =
 /* YYRLINE[YYN] -- Source line where rule number YYN was defined.  */
 static const yytype_int16 yyrline[] =
 {
-       0,   469,   469,   471,   475,   476,   480,   488,   492,   498,
-     491,   509,   509,   520,   520,   523,   526,   531,   537,   543,
-     551,   560,   561,   565,   581,   585,   591,   593,   597,   598,
-     602,   604,   606,   612,   613,   617,   618,   622,   624,   630,
-     644,   645,   646,   647,   648,   649,   650,   651,   652,   653,
-     654,   655,   659,   663,   664,   668,   674,   680,   673,   685,
-     687,   692,   693,   697,   699,   701
+       0,   469,   469,   471,   475,   476,   481,   489,   493,   499,
+     492,   510,   510,   521,   521,   524,   527,   533,   539,   545,
+     553,   562,   563,   567,   583,   587,   593,   595,   599,   600,
+     604,   606,   608,   614,   615,   619,   620,   624,   626,   632,
+     646,   647,   648,   649,   650,   651,   652,   653,   654,   655,
+     656,   657,   661,   665,   666,   670,   676,   682,   675,   687,
+     689,   694,   695,   699,   701,   703
 };
 #endif
 
@@ -1605,7 +1605,7 @@ yyreduce:
   switch (yyn)
     {
   case 6: /* stmt: assign  */
-#line 481 "parser.y"
+#line 482 "parser.y"
       {
           sym_set((yyvsp[0].assign).tag, (yyvsp[0].assign).name, (yyvsp[0].assign).value);
           free((yyvsp[0].assign).tag);
@@ -1616,13 +1616,13 @@ yyreduce:
     break;
 
   case 7: /* stmt: TOK_MAKE name_list  */
-#line 489 "parser.y"
+#line 490 "parser.y"
       { }
 #line 1622 "parser.tab.c"
     break;
 
   case 8: /* $@1: %empty  */
-#line 492 "parser.y"
+#line 493 "parser.y"
       {
           if_capture_begin((yyvsp[-1].cond).name, (yyvsp[-1].cond).op, (yyvsp[-1].cond).num, (yyvsp[-1].cond).str);
           free((yyvsp[-1].cond).name);
@@ -1632,7 +1632,7 @@ yyreduce:
     break;
 
   case 9: /* $@2: %empty  */
-#line 498 "parser.y"
+#line 499 "parser.y"
       {
           if_capture_switch();
       }
@@ -1640,7 +1640,7 @@ yyreduce:
     break;
 
   case 10: /* stmt: TOK_IF fcond ',' $@1 fblock ',' TOK_ELSE $@2 fblock  */
-#line 502 "parser.y"
+#line 503 "parser.y"
       {
           func_stmt *ifn = if_capture_end();
           if (ifn) exec_func_stmt(ifn);
@@ -1651,13 +1651,13 @@ yyreduce:
     break;
 
   case 11: /* $@3: %empty  */
-#line 509 "parser.y"
+#line 510 "parser.y"
                                   { in_gen = 1; gen_items_count = 0; }
 #line 1657 "parser.tab.c"
     break;
 
   case 12: /* stmt: TOK_GEN TOK_NUMBER TOK_MAKE $@3 name_list  */
-#line 511 "parser.y"
+#line 512 "parser.y"
       {
           in_gen = 0;
           int n = (yyvsp[-3].num);
@@ -1670,31 +1670,31 @@ yyreduce:
     break;
 
   case 13: /* $@4: %empty  */
-#line 520 "parser.y"
+#line 521 "parser.y"
                              { func_begin((yyvsp[-1].str)); }
 #line 1676 "parser.tab.c"
     break;
 
   case 14: /* stmt: TOK_FUNC TOK_IDENT '(' $@4 param_list ')' ',' func_body  */
-#line 521 "parser.y"
+#line 522 "parser.y"
       { func_end(); free((yyvsp[-6].str)); }
 #line 1682 "parser.tab.c"
     break;
 
   case 15: /* stmt: TOK_IDENT '(' arg_list ')'  */
-#line 524 "parser.y"
+#line 525 "parser.y"
       { func_call((yyvsp[-3].str)); free((yyvsp[-3].str)); }
 #line 1688 "parser.tab.c"
     break;
 
   case 16: /* stmt: TOK_IDENT  */
-#line 527 "parser.y"
+#line 528 "parser.y"
       { func_call((yyvsp[0].str)); free((yyvsp[0].str)); }
 #line 1694 "parser.tab.c"
     break;
 
   case 17: /* assign: TOK_H1 TOK_IDENT TOK_ASSIGN TOK_STRING  */
-#line 532 "parser.y"
+#line 534 "parser.y"
       {
           (yyval.assign).tag   = strdup("h1");
           (yyval.assign).name  = (yyvsp[-2].str);
@@ -1704,7 +1704,7 @@ yyreduce:
     break;
 
   case 18: /* assign: TOK_P TOK_IDENT TOK_ASSIGN TOK_STRING  */
-#line 538 "parser.y"
+#line 540 "parser.y"
       {
           (yyval.assign).tag   = strdup("p");
           (yyval.assign).name  = (yyvsp[-2].str);
@@ -1714,7 +1714,7 @@ yyreduce:
     break;
 
   case 19: /* assign: TOK_QUA TOK_IDENT TOK_ASSIGN TOK_NUMBER  */
-#line 544 "parser.y"
+#line 546 "parser.y"
       {
           char buf[64];
           sprintf(buf, "%d", (yyvsp[0].num));
@@ -1726,7 +1726,7 @@ yyreduce:
     break;
 
   case 20: /* assign: TOK_IDENT TOK_ASSIGN TOK_STRING  */
-#line 552 "parser.y"
+#line 554 "parser.y"
       {
           (yyval.assign).tag   = strdup("");
           (yyval.assign).name  = (yyvsp[-2].str);
@@ -1736,7 +1736,7 @@ yyreduce:
     break;
 
   case 23: /* name_item: TOK_IDENT  */
-#line 566 "parser.y"
+#line 568 "parser.y"
       {
           if (in_gen) {
               if (gen_items_count < MAX_ITEMS)
@@ -1756,7 +1756,7 @@ yyreduce:
     break;
 
   case 24: /* name_item: '['  */
-#line 582 "parser.y"
+#line 584 "parser.y"
       {
           if (in_gen) gen_push_div(1); else emit("<div>\n");
       }
@@ -1764,7 +1764,7 @@ yyreduce:
     break;
 
   case 25: /* name_item: ']'  */
-#line 586 "parser.y"
+#line 588 "parser.y"
       {
           if (in_gen) gen_push_div(2); else emit("</div>\n");
       }
@@ -1772,37 +1772,37 @@ yyreduce:
     break;
 
   case 30: /* param: TOK_P TOK_IDENT  */
-#line 603 "parser.y"
+#line 605 "parser.y"
       { func_add_param("p", (yyvsp[0].str)); free((yyvsp[0].str)); }
 #line 1778 "parser.tab.c"
     break;
 
   case 31: /* param: TOK_H1 TOK_IDENT  */
-#line 605 "parser.y"
+#line 607 "parser.y"
       { func_add_param("h1", (yyvsp[0].str)); free((yyvsp[0].str)); }
 #line 1784 "parser.tab.c"
     break;
 
   case 32: /* param: TOK_QUA TOK_IDENT  */
-#line 607 "parser.y"
+#line 609 "parser.y"
       { func_add_param("qua", (yyvsp[0].str)); free((yyvsp[0].str)); }
 #line 1790 "parser.tab.c"
     break;
 
   case 33: /* arg_list: %empty  */
-#line 612 "parser.y"
+#line 614 "parser.y"
       { call_arg_count = 0; }
 #line 1796 "parser.tab.c"
     break;
 
   case 37: /* arg: TOK_STRING  */
-#line 623 "parser.y"
+#line 625 "parser.y"
       { call_arg_push((yyvsp[0].str)); free((yyvsp[0].str)); }
 #line 1802 "parser.tab.c"
     break;
 
   case 38: /* arg: TOK_NUMBER  */
-#line 625 "parser.y"
+#line 627 "parser.y"
       {
           char buf[64];
           sprintf(buf, "%d", (yyvsp[0].num));
@@ -1812,7 +1812,7 @@ yyreduce:
     break;
 
   case 39: /* arg: TOK_IDENT  */
-#line 631 "parser.y"
+#line 633 "parser.y"
       {
           sym_entry *e = sym_find_by_name((yyvsp[0].str));
           if (e) {
@@ -1827,79 +1827,79 @@ yyreduce:
     break;
 
   case 40: /* fcond: TOK_IDENT TOK_GT TOK_NUMBER  */
-#line 644 "parser.y"
+#line 646 "parser.y"
                                    { (yyval.cond).name = (yyvsp[-2].str); (yyval.cond).op = 1; (yyval.cond).num = (yyvsp[0].num); (yyval.cond).str = NULL; }
 #line 1833 "parser.tab.c"
     break;
 
   case 41: /* fcond: TOK_IDENT TOK_LT TOK_NUMBER  */
-#line 645 "parser.y"
+#line 647 "parser.y"
                                    { (yyval.cond).name = (yyvsp[-2].str); (yyval.cond).op = 2; (yyval.cond).num = (yyvsp[0].num); (yyval.cond).str = NULL; }
 #line 1839 "parser.tab.c"
     break;
 
   case 42: /* fcond: TOK_IDENT TOK_GTE TOK_NUMBER  */
-#line 646 "parser.y"
+#line 648 "parser.y"
                                    { (yyval.cond).name = (yyvsp[-2].str); (yyval.cond).op = 3; (yyval.cond).num = (yyvsp[0].num); (yyval.cond).str = NULL; }
 #line 1845 "parser.tab.c"
     break;
 
   case 43: /* fcond: TOK_IDENT TOK_LTE TOK_NUMBER  */
-#line 647 "parser.y"
+#line 649 "parser.y"
                                    { (yyval.cond).name = (yyvsp[-2].str); (yyval.cond).op = 4; (yyval.cond).num = (yyvsp[0].num); (yyval.cond).str = NULL; }
 #line 1851 "parser.tab.c"
     break;
 
   case 44: /* fcond: TOK_IDENT TOK_EQ TOK_NUMBER  */
-#line 648 "parser.y"
+#line 650 "parser.y"
                                    { (yyval.cond).name = (yyvsp[-2].str); (yyval.cond).op = 5; (yyval.cond).num = (yyvsp[0].num); (yyval.cond).str = NULL; }
 #line 1857 "parser.tab.c"
     break;
 
   case 45: /* fcond: TOK_IDENT TOK_NEQ TOK_NUMBER  */
-#line 649 "parser.y"
+#line 651 "parser.y"
                                    { (yyval.cond).name = (yyvsp[-2].str); (yyval.cond).op = 6; (yyval.cond).num = (yyvsp[0].num); (yyval.cond).str = NULL; }
 #line 1863 "parser.tab.c"
     break;
 
   case 46: /* fcond: TOK_IDENT TOK_GT TOK_STRING  */
-#line 650 "parser.y"
+#line 652 "parser.y"
                                    { (yyval.cond).name = (yyvsp[-2].str); (yyval.cond).op = 1; (yyval.cond).num = 0; (yyval.cond).str = (yyvsp[0].str); }
 #line 1869 "parser.tab.c"
     break;
 
   case 47: /* fcond: TOK_IDENT TOK_LT TOK_STRING  */
-#line 651 "parser.y"
+#line 653 "parser.y"
                                    { (yyval.cond).name = (yyvsp[-2].str); (yyval.cond).op = 2; (yyval.cond).num = 0; (yyval.cond).str = (yyvsp[0].str); }
 #line 1875 "parser.tab.c"
     break;
 
   case 48: /* fcond: TOK_IDENT TOK_GTE TOK_STRING  */
-#line 652 "parser.y"
+#line 654 "parser.y"
                                    { (yyval.cond).name = (yyvsp[-2].str); (yyval.cond).op = 3; (yyval.cond).num = 0; (yyval.cond).str = (yyvsp[0].str); }
 #line 1881 "parser.tab.c"
     break;
 
   case 49: /* fcond: TOK_IDENT TOK_LTE TOK_STRING  */
-#line 653 "parser.y"
+#line 655 "parser.y"
                                    { (yyval.cond).name = (yyvsp[-2].str); (yyval.cond).op = 4; (yyval.cond).num = 0; (yyval.cond).str = (yyvsp[0].str); }
 #line 1887 "parser.tab.c"
     break;
 
   case 50: /* fcond: TOK_IDENT TOK_EQ TOK_STRING  */
-#line 654 "parser.y"
+#line 656 "parser.y"
                                    { (yyval.cond).name = (yyvsp[-2].str); (yyval.cond).op = 5; (yyval.cond).num = 0; (yyval.cond).str = (yyvsp[0].str); }
 #line 1893 "parser.tab.c"
     break;
 
   case 51: /* fcond: TOK_IDENT TOK_NEQ TOK_STRING  */
-#line 655 "parser.y"
+#line 657 "parser.y"
                                    { (yyval.cond).name = (yyvsp[-2].str); (yyval.cond).op = 6; (yyval.cond).num = 0; (yyval.cond).str = (yyvsp[0].str); }
 #line 1899 "parser.tab.c"
     break;
 
   case 55: /* fblock_stmt: assign  */
-#line 669 "parser.y"
+#line 671 "parser.y"
       {
           func_add_assign((yyvsp[0].assign).tag, (yyvsp[0].assign).name, (yyvsp[0].assign).value);
           free((yyvsp[0].assign).tag); free((yyvsp[0].assign).name); free((yyvsp[0].assign).value);
@@ -1908,7 +1908,7 @@ yyreduce:
     break;
 
   case 56: /* $@5: %empty  */
-#line 674 "parser.y"
+#line 676 "parser.y"
       {
           if_capture_begin((yyvsp[-1].cond).name, (yyvsp[-1].cond).op, (yyvsp[-1].cond).num, (yyvsp[-1].cond).str);
           free((yyvsp[-1].cond).name);
@@ -1918,7 +1918,7 @@ yyreduce:
     break;
 
   case 57: /* $@6: %empty  */
-#line 680 "parser.y"
+#line 682 "parser.y"
       {
           if_capture_switch();
       }
@@ -1926,37 +1926,37 @@ yyreduce:
     break;
 
   case 58: /* fblock_stmt: TOK_IF fcond ',' $@5 fblock ',' TOK_ELSE $@6 fblock  */
-#line 684 "parser.y"
+#line 686 "parser.y"
       { if_capture_end(); }
 #line 1932 "parser.tab.c"
     break;
 
   case 59: /* fblock_stmt: TOK_MAKE func_name_list  */
-#line 686 "parser.y"
-      { func_add_output(1); }
+#line 688 "parser.y"
+      { func_add_make(1); }
 #line 1938 "parser.tab.c"
     break;
 
   case 60: /* fblock_stmt: TOK_GEN TOK_NUMBER TOK_MAKE func_name_list  */
-#line 688 "parser.y"
-      { func_add_output((yyvsp[-2].num)); }
+#line 690 "parser.y"
+      { func_add_make((yyvsp[-2].num)); }
 #line 1944 "parser.tab.c"
     break;
 
   case 63: /* func_name_item: TOK_IDENT  */
-#line 698 "parser.y"
+#line 700 "parser.y"
       { func_body_var((yyvsp[0].str)); free((yyvsp[0].str)); }
 #line 1950 "parser.tab.c"
     break;
 
   case 64: /* func_name_item: '['  */
-#line 700 "parser.y"
+#line 702 "parser.y"
       { func_body_div(1); }
 #line 1956 "parser.tab.c"
     break;
 
   case 65: /* func_name_item: ']'  */
-#line 702 "parser.y"
+#line 704 "parser.y"
       { func_body_div(2); }
 #line 1962 "parser.tab.c"
     break;
@@ -2155,7 +2155,7 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 705 "parser.y"
+#line 707 "parser.y"
 
 
 void yyerror(const char *s) {

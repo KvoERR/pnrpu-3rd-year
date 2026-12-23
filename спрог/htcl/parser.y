@@ -239,7 +239,7 @@ void func_add_assign(const char *tag, const char *name, const char *value) {
     s->asg.value = strdup(value);
 }
 
-void func_add_output(int times) {
+void func_add_make(int times) {
     func_stmt *s = func_new_stmt(times == 1 ? 2 : 3);
     if (s) {
         s->item_count = cur_items_count;
@@ -476,6 +476,7 @@ line:
   | stmt '\n'
 ;
 
+//операция
 stmt:
       assign
       {
@@ -527,6 +528,7 @@ stmt:
       { func_call($1); free($1); }
 ;
 
+//присваивание
 assign:
       TOK_H1 TOK_IDENT TOK_ASSIGN TOK_STRING
       {
@@ -683,9 +685,9 @@ fblock_stmt:
       fblock %prec IF_END //приоритет меньший - заканчиваем if
       { if_capture_end(); }
     | TOK_MAKE func_name_list
-      { func_add_output(1); }
+      { func_add_make(1); }
     | TOK_GEN TOK_NUMBER TOK_MAKE func_name_list
-      { func_add_output($2); }
+      { func_add_make($2); }
 ;
 
 func_name_list:
