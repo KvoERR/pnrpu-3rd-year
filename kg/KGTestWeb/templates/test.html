@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Тест {{ entry.code }}{% endblock %}
+{% block content %}
+<div class="test-head">
+  <div>
+    <h1>Тест №{{ entry.test_number }}</h1>
+    <p class="muted">Код: <strong class="code-badge">{{ entry.code }}</strong> · создан {{ entry.created_at }}</p>
+  </div>
+  <div class="test-head-actions">
+    {% if new %}<span class="new-badge">Новый тест</span>{% endif %}
+    <button class="btn btn-ghost" onclick="navigator.clipboard.writeText('{{ entry.code }}')">Скопировать код</button>
+  </div>
+</div>
+<form method="post">
+  {% for q in entry.questions %}
+    <div class="question">
+      <p class="question-num">Вопрос {{ loop.index }}</p>
+      <p class="question-text">{{ q.text }}</p>
+      <textarea name="answer_{{ loop.index0 }}" rows="4" placeholder="Ваш ответ" required>{% if latest and loop.index0 < latest.answers|length %}{{ latest.answers[loop.index0] }}{% endif %}</textarea>
+    </div>
+  {% endfor %}
+  <button type="submit" class="btn btn-primary">Отправить ответы</button>
+</form>
+{% if latest %}
+<p class="muted">Последняя отправка: {{ latest.submitted_at }}</p>
+{% endif %}
+{% endblock %}
