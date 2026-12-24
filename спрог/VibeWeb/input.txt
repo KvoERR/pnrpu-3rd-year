@@ -15,7 +15,6 @@ HTML
 )
 JS
 (
-    alert("жопа")
     btn1.click = counter++
     btn2.click = (
         if counter < 1
