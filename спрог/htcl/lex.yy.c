@@ -385,11 +385,11 @@ struct yy_trans_info
 	};
 static const flex_int16_t yy_accept[52] =
     {   0,
-        0,    0,   28,   26,   24,   25,   26,   26,   20,   21,
-       19,   11,   17,   18,   16,    9,   22,   23,    9,    9,
-        9,    9,    9,    1,    9,    9,   24,   15,    0,   10,
-       11,   13,   14,   12,    9,    9,    9,    2,    6,    9,
-        9,    9,    9,    5,    9,    3,    9,    7,    4,    8,
+        0,    0,   28,   26,    1,    2,   26,   26,   22,   23,
+       21,   13,   19,   20,   18,   11,   24,   25,   11,   11,
+       11,   11,   11,    3,   11,   11,    1,   17,    0,   12,
+       13,   15,   16,   14,   11,   11,   11,    4,    8,   11,
+       11,   11,   11,    7,   11,    5,   11,    9,    6,   10,
         0
     } ;
 
@@ -427,10 +427,10 @@ static const YY_CHAR yy_ec[256] =
 
 static const YY_CHAR yy_meta[32] =
     {   0,
-        1,    1,    1,    1,    1,    1,    1,    1,    2,    2,
-        1,    1,    1,    2,    1,    1,    2,    2,    2,    2,
-        2,    2,    2,    2,    2,    2,    2,    2,    2,    2,
-        2
+        1,    1,    2,    1,    1,    1,    1,    1,    3,    3,
+        1,    1,    1,    3,    1,    1,    3,    3,    3,    3,
+        3,    3,    3,    3,    3,    3,    3,    3,    3,    3,
+        3
     } ;
 
 static const flex_int16_t yy_base[54] =
@@ -440,7 +440,7 @@ static const flex_int16_t yy_base[54] =
        43,   33,   34,    0,   19,   18,   46,   63,   42,   63,
        25,   63,   63,   63,    0,   16,   19,    0,    0,   21,
        26,   18,   23,    0,   22,    0,   21,    0,    0,    0,
-       63,   35,   36
+       63,   35,   34
     } ;
 
 static const flex_int16_t yy_def[54] =
@@ -458,7 +458,7 @@ static const flex_int16_t yy_nxt[95] =
         4,    5,    6,    7,    8,    9,   10,   11,   12,   12,
        13,   14,   15,   16,   17,   18,   16,   19,   16,   20,
        21,   22,   16,   16,   23,   16,   24,   25,   26,   16,
-       16,   31,   31,   31,   31,   29,   29,   35,   50,   49,
+       16,   31,   31,   31,   31,   29,   35,   29,   50,   49,
        48,   47,   46,   45,   44,   43,   30,   27,   42,   41,
        40,   39,   38,   37,   36,   34,   33,   32,   30,   28,
        27,   51,    3,   51,   51,   51,   51,   51,   51,   51,
@@ -473,7 +473,7 @@ static const flex_int16_t yy_chk[95] =
         1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
         1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
         1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
-        1,   12,   12,   31,   31,   52,   52,   53,   47,   45,
+        1,   12,   12,   31,   31,   52,   53,   52,   47,   45,
        43,   42,   41,   40,   37,   36,   29,   27,   26,   25,
        23,   22,   21,   20,   19,   15,   14,   13,    8,    7,
         5,    3,   51,   51,   51,   51,   51,   51,   51,   51,
@@ -486,8 +486,8 @@ static const flex_int16_t yy_chk[95] =
 /* Table of booleans, true if rule could match eol. */
 static const flex_int32_t yy_rule_can_match_eol[28] =
     {   0,
-0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
-    0, 0, 0, 0, 0, 1, 0, 0,     };
+0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
+    0, 0, 0, 0, 0, 0, 0, 0,     };
 
 static yy_state_type yy_last_accepting_state;
 static char *yy_last_accepting_cpos;
@@ -505,19 +505,12 @@ int yy_flex_debug = 0;
 char *yytext;
 #line 1 "lexer.l"
 #line 2 "lexer.l"
-#include "parser.tab.h"
-#include <string.h>
-#include <stdlib.h>
 #include <stdio.h>
-
-static char *str_dup(const char *s) {
-    if (!s) return NULL;
-    char *copy = malloc(strlen(s) + 1);
-    if (copy) strcpy(copy, s);
-    return copy;
-}
-#line 519 "lex.yy.c"
-#line 520 "lex.yy.c"
+#include <stdlib.h>
+#include <string.h>
+#include "parser.tab.h"
+#line 512 "lex.yy.c"
+#line 513 "lex.yy.c"
 
 #define INITIAL 0
 
@@ -734,10 +727,9 @@ YY_DECL
 		}
 
 	{
-#line 18 "lexer.l"
+#line 9 "lexer.l"
 
-
-#line 740 "lex.yy.c"
+#line 732 "lex.yy.c"
 
 	while ( /*CONSTCOND*/1 )		/* loops until end-of-file is reached */
 		{
@@ -806,160 +798,151 @@ do_action:	/* This label is used only to access EOF actions. */
 
 case 1:
 YY_RULE_SETUP
-#line 20 "lexer.l"
-{ return TOK_P; }
+#line 10 "lexer.l"
+{ }
 	YY_BREAK
 case 2:
+/* rule 2 can match eol */
 YY_RULE_SETUP
-#line 21 "lexer.l"
-{ return TOK_H1; }
+#line 11 "lexer.l"
+{ return '\n'; }
 	YY_BREAK
 case 3:
 YY_RULE_SETUP
-#line 22 "lexer.l"
-{ return TOK_QUA; }
+#line 12 "lexer.l"
+{ return TOK_P; }
 	YY_BREAK
 case 4:
 YY_RULE_SETUP
-#line 23 "lexer.l"
-{ return TOK_MAKE; }
+#line 13 "lexer.l"
+{ return TOK_H1; }
 	YY_BREAK
 case 5:
 YY_RULE_SETUP
-#line 24 "lexer.l"
-{ return TOK_GEN; }
+#line 14 "lexer.l"
+{ return TOK_QUA; }
 	YY_BREAK
 case 6:
 YY_RULE_SETUP
-#line 25 "lexer.l"
-{ return TOK_IF; }
+#line 15 "lexer.l"
+{ return TOK_MAKE; }
 	YY_BREAK
 case 7:
 YY_RULE_SETUP
-#line 26 "lexer.l"
-{ return TOK_ELSE; }
+#line 16 "lexer.l"
+{ return TOK_GEN; }
 	YY_BREAK
 case 8:
 YY_RULE_SETUP
-#line 27 "lexer.l"
-{ return TOK_FUNC; }
+#line 17 "lexer.l"
+{ return TOK_IF; }
 	YY_BREAK
 case 9:
 YY_RULE_SETUP
-#line 29 "lexer.l"
-{
-                        yylval.str = str_dup(yytext);
-                        return TOK_IDENT;
-                      }
+#line 18 "lexer.l"
+{ return TOK_ELSE; }
 	YY_BREAK
 case 10:
-/* rule 10 can match eol */
 YY_RULE_SETUP
-#line 34 "lexer.l"
-{
-                        size_t len = strlen(yytext) - 2;
-                        char *s = malloc(len + 1);
-                        if (s) {
-                            memcpy(s, yytext + 1, len);
-                            s[len] = '\0';
-                        }
-                        yylval.str = s;
-                        return TOK_STRING;
-                      }
+#line 19 "lexer.l"
+{ return TOK_FUNC; }
 	YY_BREAK
 case 11:
 YY_RULE_SETUP
-#line 45 "lexer.l"
+#line 20 "lexer.l"
 {
-                        yylval.num = atoi(yytext);
-                        return TOK_NUMBER;
-                      }
+                    strcpy(yylval.var, yytext);
+                    return TOK_IDENT;
+                }
 	YY_BREAK
 case 12:
 YY_RULE_SETUP
-#line 50 "lexer.l"
-{ return TOK_GTE; }
+#line 24 "lexer.l"
+{
+                    memcpy(yylval.var, yytext + 1, yyleng - 2);
+                    yylval.var[yyleng - 2] = '\0';
+                    return TOK_STRING;
+                }
 	YY_BREAK
 case 13:
 YY_RULE_SETUP
-#line 51 "lexer.l"
-{ return TOK_LTE; }
+#line 29 "lexer.l"
+{
+                    yylval.val = atoi(yytext);
+                    return TOK_NUMBER;
+                }
 	YY_BREAK
 case 14:
 YY_RULE_SETUP
-#line 52 "lexer.l"
-{ return TOK_EQ; }
+#line 33 "lexer.l"
+{ return TOK_GTE; }
 	YY_BREAK
 case 15:
 YY_RULE_SETUP
-#line 53 "lexer.l"
-{ return TOK_NEQ; }
+#line 34 "lexer.l"
+{ return TOK_LTE; }
 	YY_BREAK
 case 16:
 YY_RULE_SETUP
-#line 54 "lexer.l"
-{ return TOK_GT; }
+#line 35 "lexer.l"
+{ return TOK_EQ; }
 	YY_BREAK
 case 17:
 YY_RULE_SETUP
-#line 55 "lexer.l"
-{ return TOK_LT; }
+#line 36 "lexer.l"
+{ return TOK_NEQ; }
 	YY_BREAK
 case 18:
 YY_RULE_SETUP
-#line 57 "lexer.l"
-{ return TOK_ASSIGN; }
+#line 37 "lexer.l"
+{ return TOK_GT; }
 	YY_BREAK
 case 19:
 YY_RULE_SETUP
-#line 58 "lexer.l"
-{ return ','; }
+#line 38 "lexer.l"
+{ return TOK_LT; }
 	YY_BREAK
 case 20:
 YY_RULE_SETUP
-#line 59 "lexer.l"
-{ return '('; }
+#line 39 "lexer.l"
+{ return TOK_ASSIGN; }
 	YY_BREAK
 case 21:
 YY_RULE_SETUP
-#line 60 "lexer.l"
-{ return ')'; }
+#line 40 "lexer.l"
+{ return ','; }
 	YY_BREAK
 case 22:
 YY_RULE_SETUP
-#line 61 "lexer.l"
-{ return '['; }
+#line 41 "lexer.l"
+{ return '('; }
 	YY_BREAK
 case 23:
 YY_RULE_SETUP
-#line 62 "lexer.l"
-{ return ']'; }
+#line 42 "lexer.l"
+{ return ')'; }
 	YY_BREAK
 case 24:
 YY_RULE_SETUP
-#line 64 "lexer.l"
-{ /* skip spaces and tabs */ }
+#line 43 "lexer.l"
+{ return '['; }
 	YY_BREAK
 case 25:
-/* rule 25 can match eol */
 YY_RULE_SETUP
-#line 65 "lexer.l"
-{ return '\n'; }
+#line 44 "lexer.l"
+{ return ']'; }
 	YY_BREAK
 case 26:
 YY_RULE_SETUP
-#line 67 "lexer.l"
-{
-                        fprintf(stderr, "Lexer error at line %d: unknown character '%c'\n",
-                                yylineno, yytext[0]);
-                    }
+#line 45 "lexer.l"
+{ fprintf(stderr, "Lexer error: %s\n", yytext); }
 	YY_BREAK
 case 27:
 YY_RULE_SETUP
-#line 71 "lexer.l"
+#line 46 "lexer.l"
 ECHO;
 	YY_BREAK
-#line 962 "lex.yy.c"
+#line 945 "lex.yy.c"
 case YY_STATE_EOF(INITIAL):
 	yyterminate();
 
@@ -1976,5 +1959,6 @@ void yyfree (void * ptr )
 
 #define YYTABLES_NAME "yytables"
 
-#line 71 "lexer.l"
+#line 46 "lexer.l"
+
 

@@ -78,425 +78,108 @@
 int yylex(void);
 void yyerror(const char *s);
 
-#define MAX_VARS 100
-#define OUT_SIZE 100000
-
-typedef struct {
-    char *tag;
-    char *name;
-    char *value;
-} sym_entry;
-
-sym_entry sym_table[MAX_VARS];
-int sym_count = 0;
-
-int in_gen = 0;   /* 1 — внутри тела gen: накапливаем в gen_items */
-
-char output[OUT_SIZE];
-int out_pos = 0;
-
-/* Записать в буфер */
-void emit(const char *fmt, ...) {
-    va_list args;
-    va_start(args, fmt);
-    out_pos += vsnprintf(output + out_pos, OUT_SIZE - out_pos, fmt, args);
-    va_end(args);
-}
-
-sym_entry *sym_find_by_name(const char *name) {
-    for (int i = 0; i < sym_count; i++) {
-        if (strcmp(sym_table[i].name, name) == 0)
-            return &sym_table[i];
-    }
-    return NULL;
-}
-
-void sym_set(const char *tag, const char *name, const char *value) {
-    for (int i = 0; i < sym_count; i++) {
-        if (strcmp(sym_table[i].name, name) == 0) {
-            free(sym_table[i].value);
-            sym_table[i].value = strdup(value);
-            if (tag && strcmp(tag, "") != 0) {
-                free(sym_table[i].tag);
-                sym_table[i].tag = strdup(tag);
-            }
-            return;
-        }
-    }
-
-    if (sym_count >= MAX_VARS) {
-        fprintf(stderr, "Too many variables\n");
-        return;
-    }
-
-    sym_table[sym_count].tag   = strdup(tag && tag[0] ? tag : "span");
-    sym_table[sym_count].name  = strdup(name);
-    sym_table[sym_count].value = strdup(value);
-    sym_count++;
-}
-
-int get_num_value(const char *name) {
-    sym_entry *e = sym_find_by_name(name);
-    if (e) return atoi(e->value);
-    return 0;
-}
-
-/* --- Цикл gen: тело вывода накапливается и повторяется N раз --- */
-typedef struct {
-    int   kind;   /* 0 = переменная, 1 = открыть div, 2 = закрыть div */
-    char *name;   /* имя переменной для kind 0 */
-} gen_item;
-
-#define MAX_ITEMS 200
-gen_item gen_items[MAX_ITEMS];
-int gen_items_count = 0;
-
-void emit_item(const gen_item *it) {
-    if (it->kind == 1) { emit("<div>\n"); return; }
-    if (it->kind == 2) { emit("</div>\n"); return; }
-    sym_entry *e = sym_find_by_name(it->name);
-    if (e) {
-        emit("<%s>%s</%s>\n", e->tag, e->value, e->tag);
-    } else {
-        fprintf(stderr, "Variable not found: %s\n", it->name);
-    }
-}
-
-void emit_items(void) {
-    for (int i = 0; i < gen_items_count; i++)
-        emit_item(&gen_items[i]);
-}
-
-void gen_push_var(const char *name) {
-    gen_items[gen_items_count].kind = 0;
-    gen_items[gen_items_count].name = strdup(name);
-    gen_items_count++;
-}
-
-void gen_push_div(int kind) {
-    gen_items[gen_items_count].kind = kind;
-    gen_items[gen_items_count].name = NULL;
-    gen_items_count++;
-}
-
-/* --- Пользовательские функции (rule) --- */
-#define MAX_FUNCS  50
+#define MAX_VARS   200
 #define MAX_PARAMS 16
+#define MAX_ARGS   16
+#define BUF_SIZE   65536
 
-typedef struct {
-    char *tag;
-    char *name;
-} param_entry;
+/* 0 - код main, 1 - код функций */
+static char code[2][BUF_SIZE];
+static int  clen[2];
+static int  cbuf = 0;
 
-typedef struct {
-    char *tag;
-    char *name;
-    char *value;
-} assign_t;
+static char vars[MAX_VARS][64];
+static int  nvars = 0;
 
-typedef struct func_stmt func_stmt;
+static char fname[64];
+static char pname[MAX_PARAMS][64];
+static char ptag[MAX_PARAMS][16];
+static int  nparam = 0;
 
-struct func_stmt {
-    int kind;                  /* 0 - присваивание, 1 - if, 2 - make, 3 - gen */
-    assign_t asg;              /* kind 0 */
-    char *cond_name;           /* kind 1: имя переменной условия */
-    int   cond_op;             /* kind 1: код операции сравнения */
-    int   cond_num;            /* kind 1: константа */
-    char *cond_str;            /* kind 1: строка для сравнения (NULL - число) */
-    func_stmt *then_list;      /* kind 1: список операторов ветви then */
-    func_stmt *else_list;      /* kind 1: список операторов ветви else */
-    gen_item items[MAX_ITEMS]; /* kind 2, 3: список вывода */
-    int item_count;
-    int gen_n;                 /* kind 3 */
-    func_stmt *next;
-};
+static char argbuf[MAX_ARGS][2048];
+static int  nargs = 0;
 
-typedef struct {
-    char *name;
-    param_entry params[MAX_PARAMS];
-    int param_count;
-    gen_item body[MAX_ITEMS];
-    int body_count;
-    func_stmt *stmts;
-    func_stmt *last_stmt;
-} func_entry;
-
-func_entry func_table[MAX_FUNCS];
-int func_count = 0;
-
-func_entry *cur_func = NULL;
-
-/* Текущий накапливаемый список операторов (тело функции или ветка if) */
-func_stmt *cap_head = NULL;
-func_stmt *cap_tail = NULL;
-
-/* Буфер элементов вывода для текущего make/gen */
-gen_item cur_items[MAX_ITEMS];
-int cur_items_count = 0;
-
-func_entry *func_find(const char *name) {
-    for (int i = 0; i < func_count; i++) {
-        if (strcmp(func_table[i].name, name) == 0)
-            return &func_table[i];
-    }
-    return NULL;
+void usevar(const char *name) {
+    for (int i = 0; i < nvars; i++)
+        if (strcmp(vars[i], name) == 0) return;
+    if (nvars < MAX_VARS) strcpy(vars[nvars++], name);
 }
 
-void func_begin(const char *name) {
-    if (func_count >= MAX_FUNCS) {
-        fprintf(stderr, "Too many functions\n");
-        cur_func = NULL;
-        return;
-    }
-    cur_func = &func_table[func_count++];
-    cur_func->name = strdup(name);
-    cur_func->param_count = 0;
-    cur_func->body_count = 0;
-    cur_func->stmts = NULL;
-    cur_func->last_stmt = NULL;
-    cap_head = NULL;
-    cap_tail = NULL;
-    cur_items_count = 0;
+void emit(const char *fmt, ...) {
+    va_list ap;
+    va_start(ap, fmt);
+    int n = vsnprintf(code[cbuf] + clen[cbuf], BUF_SIZE - clen[cbuf], fmt, ap);
+    va_end(ap);
+    if (n > 0) clen[cbuf] += n;
 }
 
-void func_add_param(const char *tag, const char *name) {
-    if (!cur_func || cur_func->param_count >= MAX_PARAMS) return;
-    cur_func->params[cur_func->param_count].tag = strdup(tag);
-    cur_func->params[cur_func->param_count].name = strdup(name);
-    cur_func->param_count++;
+void out_var(const char *name) {
+    usevar(name);
+    emit("printf(\"<%%s>%%s</%%s>\\n\", v_%s.tag, v_%s.val, v_%s.tag);\n",
+         name, name, name);
 }
 
-void func_body_var(const char *name) {
-    if (cur_items_count >= MAX_ITEMS) return;
-    cur_items[cur_items_count].kind = 0;
-    cur_items[cur_items_count].name = strdup(name);
-    cur_items_count++;
+void fun_begin(const char *name) {
+    strcpy(fname, name);
+    nparam = 0;
+    cbuf = 1;
 }
 
-void func_body_div(int kind) {
-    if (cur_items_count >= MAX_ITEMS) return;
-    cur_items[cur_items_count].kind = kind;
-    cur_items[cur_items_count].name = NULL;
-    cur_items_count++;
-}
-
-void func_end(void) {
-    if (cur_func) {
-        cur_func->stmts = cap_head;
-        cur_func->last_stmt = cap_tail;
-    }
-    cap_head = NULL;
-    cap_tail = NULL;
-    cur_func = NULL;
-}
-
-/* --- Операторы тела функции и ветвей if --- */
-func_stmt *func_new_stmt(int kind) {
-    func_stmt *s = calloc(1, sizeof(func_stmt));
-    if (!s) return NULL;
-    s->kind = kind;
-    if (cap_tail) cap_tail->next = s;
-    else cap_head = s;
-    cap_tail = s;
-    return s;
-}
-
-void func_add_assign(const char *tag, const char *name, const char *value) {
-    func_stmt *s = func_new_stmt(0);
-    if (!s) return;
-    s->asg.tag = strdup(tag);
-    s->asg.name = strdup(name);
-    s->asg.value = strdup(value);
-}
-
-void func_add_make(int times) {
-    func_stmt *s = func_new_stmt(times == 1 ? 2 : 3);
-    if (s) {
-        s->item_count = cur_items_count;
-        for (int i = 0; i < cur_items_count; i++)
-            s->items[i] = cur_items[i];
-        s->gen_n = times;
-    }
-    cur_items_count = 0;
-}
-
-/* --- Ветви if: накопление отдельных списков операторов --- */
-#define MAX_IF_DEPTH 64
-typedef struct {
-    func_stmt *saved_head;
-    func_stmt *saved_tail;
-    func_stmt *then_head;
-    func_stmt *then_tail;
-    char *cond_name;
-    int cond_op;
-    int cond_num;
-    char *cond_str;
-} if_frame;
-
-if_frame if_frames[MAX_IF_DEPTH];
-int if_depth = 0;
-
-void if_capture_begin(const char *name, int op, int num, const char *str) {
-    if (if_depth >= MAX_IF_DEPTH) return;
-    if_frame *f = &if_frames[if_depth++];
-    f->saved_head = cap_head;
-    f->saved_tail = cap_tail;
-    f->then_head = NULL;
-    f->then_tail = NULL;
-    f->cond_name = strdup(name);
-    f->cond_op = op;
-    f->cond_num = num;
-    f->cond_str = str ? strdup(str) : NULL;
-    cap_head = NULL;
-    cap_tail = NULL;
-}
-
-void if_capture_switch(void) {
-    if (if_depth <= 0) return;
-    if_frame *f = &if_frames[if_depth - 1];
-    f->then_head = cap_head;
-    f->then_tail = cap_tail;
-    cap_head = NULL;
-    cap_tail = NULL;
-}
-
-func_stmt *if_capture_end(void) {
-    if (if_depth <= 0) return NULL;
-    if_frame *f = &if_frames[--if_depth];
-    func_stmt *else_head = cap_head;
-    /* восстановить внешний список и добавить в него узел if */
-    cap_head = f->saved_head;
-    cap_tail = f->saved_tail;
-    func_stmt *s = func_new_stmt(1);
-    if (s) {
-        s->cond_name = f->cond_name;
-        s->cond_op = f->cond_op;
-        s->cond_num = f->cond_num;
-        s->cond_str = f->cond_str;
-        s->then_list = f->then_head;
-        s->else_list = else_head;
-    }
-    return s;
-}
-
-void exec_func_stmt(const func_stmt *s) {
-    if (s->kind == 0) {
-        sym_set(s->asg.tag, s->asg.name, s->asg.value);
-    } else if (s->kind == 1) {
-        int ok = 0;
-        if (s->cond_str) {
-            sym_entry *e = sym_find_by_name(s->cond_name);
-            const char *v = e ? e->value : "";
-            int c = strcmp(v, s->cond_str);
-            switch (s->cond_op) {
-                case 1: ok = (c >  0); break;
-                case 2: ok = (c <  0); break;
-                case 3: ok = (c >= 0); break;
-                case 4: ok = (c <= 0); break;
-                case 5: ok = (c == 0); break;
-                case 6: ok = (c != 0); break;
-            }
-        } else {
-            int v = get_num_value(s->cond_name);
-            switch (s->cond_op) {
-                case 1: ok = (v >  s->cond_num); break;
-                case 2: ok = (v <  s->cond_num); break;
-                case 3: ok = (v >= s->cond_num); break;
-                case 4: ok = (v <= s->cond_num); break;
-                case 5: ok = (v == s->cond_num); break;
-                case 6: ok = (v != s->cond_num); break;
-            }
-        }
-        func_stmt *b = ok ? s->then_list : s->else_list;
-        for (; b; b = b->next)
-            exec_func_stmt(b);
-    } else if (s->kind == 2 || s->kind == 3) {
-        int n = s->kind == 2 ? 1 : s->gen_n;
-        if (n < 0) n = 0;
-        for (int r = 0; r < n; r++)
-            for (int i = 0; i < s->item_count; i++)
-                emit_item(&s->items[i]);
+void add_param(const char *tag, const char *name) {
+    if (nparam < MAX_PARAMS) {
+        strcpy(ptag[nparam], tag);
+        strcpy(pname[nparam], name);
+        nparam++;
     }
 }
 
-void sym_remove(const char *name) {
-    for (int i = 0; i < sym_count; i++) {
-        if (strcmp(sym_table[i].name, name) == 0) {
-            free(sym_table[i].tag);
-            free(sym_table[i].name);
-            free(sym_table[i].value);
-            sym_table[i] = sym_table[sym_count - 1];
-            sym_count--;
-            return;
-        }
+void fun_header(void) {
+    emit("static void hf_%s(", fname);
+    if (nparam == 0) emit("void");
+    for (int i = 0; i < nparam; i++) {
+        if (i) emit(", ");
+        emit("V v_%s", pname[i]);
     }
+    emit(") {\n");
+    for (int i = 0; i < nparam; i++)
+        emit("v_%s.tag = \"%s\";\n", pname[i], ptag[i]);
 }
 
-/* --- Аргументы вызова функции --- */
-char *call_args[MAX_PARAMS];
-int call_arg_count = 0;
-
-void call_arg_push(const char *value) {
-    if (call_arg_count < MAX_PARAMS)
-        call_args[call_arg_count++] = strdup(value);
+void fun_end(void) {
+    emit("}\n\n");
+    cbuf = 0;
 }
 
-void call_args_clear(void) {
-    for (int i = 0; i < call_arg_count; i++) {
-        free(call_args[i]);
-        call_args[i] = NULL;
+void emit_call(const char *name) {
+    emit("hf_%s(", name);
+    for (int i = 0; i < nargs; i++) {
+        if (i) emit(", ");
+        emit("%s", argbuf[i]);
     }
-    call_arg_count = 0;
+    emit(");\n");
+    nargs = 0;
 }
 
-void func_call(const char *name) {
-    func_entry *f = func_find(name);
+void save_file(void) {
+    FILE *f = fopen("out.c", "w");
     if (!f) {
-        fprintf(stderr, "Function not found: %s\n", name);
-        call_args_clear();
+        fprintf(stderr, "Cannot create out.c\n");
         return;
     }
-
-    if (call_arg_count != f->param_count) {
-        fprintf(stderr, "Function %s: expected %d arguments, got %d\n",
-                name, f->param_count, call_arg_count);
-    }
-
-    int n = f->param_count < call_arg_count ? f->param_count : call_arg_count;
-    sym_entry saved[MAX_PARAMS];
-    int saved_exists[MAX_PARAMS];
-
-    for (int i = 0; i < n; i++) {
-        sym_entry *e = sym_find_by_name(f->params[i].name);
-        if (e) {
-            saved_exists[i] = 1;
-            saved[i].tag = strdup(e->tag);
-            saved[i].name = strdup(e->name);
-            saved[i].value = strdup(e->value);
-        } else {
-            saved_exists[i] = 0;
-        }
-        sym_set(f->params[i].tag, f->params[i].name, call_args[i]);
-    }
-
-    for (func_stmt *s = f->stmts; s; s = s->next)
-        exec_func_stmt(s);
-
-    for (int i = 0; i < n; i++) {
-        if (saved_exists[i]) {
-            sym_set(saved[i].tag, saved[i].name, saved[i].value);
-            free(saved[i].tag);
-            free(saved[i].name);
-            free(saved[i].value);
-        } else {
-            sym_remove(f->params[i].name);
-        }
-    }
-
-    call_args_clear();
+    fprintf(f, "#include <stdio.h>\n#include <string.h>\n#include <stdlib.h>\n");
+    fprintf(f, "typedef struct { const char *tag; const char *val; } V;\n");
+    fprintf(f, "static V mkval(const char *s) { V r = {\"span\", s}; return r; }\n");
+    for (int i = 0; i < nvars; i++)
+        fprintf(f, "V v_%s = {\"span\", \"\"};\n", vars[i]);
+    fputs(code[1], f);
+    fprintf(f, "int main(void) {\n");
+    fprintf(f, "printf(\"<!DOCTYPE html>\\n<html>\\n<head>\\n<meta charset=\\\"UTF-8\\\">\\n<title>Generated</title>\\n</head>\\n<body>\\n\");\n");
+    fputs(code[0], f);
+    fprintf(f, "printf(\"</body>\\n</html>\\n\");\nreturn 0;\n}\n");
+    fclose(f);
 }
 
-#line 500 "parser.tab.c"
+#line 183 "parser.tab.c"
 
 # ifndef YY_CAST
 #  ifdef __cplusplus
@@ -527,9 +210,9 @@ enum yysymbol_kind_t
   YYSYMBOL_YYEOF = 0,                      /* "end of file"  */
   YYSYMBOL_YYerror = 1,                    /* error  */
   YYSYMBOL_YYUNDEF = 2,                    /* "invalid token"  */
-  YYSYMBOL_TOK_IDENT = 3,                  /* TOK_IDENT  */
-  YYSYMBOL_TOK_STRING = 4,                 /* TOK_STRING  */
-  YYSYMBOL_TOK_NUMBER = 5,                 /* TOK_NUMBER  */
+  YYSYMBOL_TOK_NUMBER = 3,                 /* TOK_NUMBER  */
+  YYSYMBOL_TOK_IDENT = 4,                  /* TOK_IDENT  */
+  YYSYMBOL_TOK_STRING = 5,                 /* TOK_STRING  */
   YYSYMBOL_TOK_IF = 6,                     /* TOK_IF  */
   YYSYMBOL_TOK_ELSE = 7,                   /* TOK_ELSE  */
   YYSYMBOL_TOK_GEN = 8,                    /* TOK_GEN  */
@@ -560,23 +243,24 @@ enum yysymbol_kind_t
   YYSYMBOL_33_2 = 33,                      /* $@2  */
   YYSYMBOL_34_3 = 34,                      /* $@3  */
   YYSYMBOL_35_4 = 35,                      /* $@4  */
-  YYSYMBOL_assign = 36,                    /* assign  */
-  YYSYMBOL_name_list = 37,                 /* name_list  */
-  YYSYMBOL_name_item = 38,                 /* name_item  */
-  YYSYMBOL_param_list = 39,                /* param_list  */
-  YYSYMBOL_params = 40,                    /* params  */
-  YYSYMBOL_param = 41,                     /* param  */
-  YYSYMBOL_arg_list = 42,                  /* arg_list  */
-  YYSYMBOL_args = 43,                      /* args  */
-  YYSYMBOL_arg = 44,                       /* arg  */
-  YYSYMBOL_fcond = 45,                     /* fcond  */
-  YYSYMBOL_func_body = 46,                 /* func_body  */
-  YYSYMBOL_fblock = 47,                    /* fblock  */
-  YYSYMBOL_fblock_stmt = 48,               /* fblock_stmt  */
-  YYSYMBOL_49_5 = 49,                      /* $@5  */
-  YYSYMBOL_50_6 = 50,                      /* $@6  */
-  YYSYMBOL_func_name_list = 51,            /* func_name_list  */
-  YYSYMBOL_func_name_item = 52             /* func_name_item  */
+  YYSYMBOL_36_5 = 36,                      /* $@5  */
+  YYSYMBOL_37_6 = 37,                      /* $@6  */
+  YYSYMBOL_assign = 38,                    /* assign  */
+  YYSYMBOL_name_list = 39,                 /* name_list  */
+  YYSYMBOL_name_item = 40,                 /* name_item  */
+  YYSYMBOL_param_list = 41,                /* param_list  */
+  YYSYMBOL_params = 42,                    /* params  */
+  YYSYMBOL_param = 43,                     /* param  */
+  YYSYMBOL_arg_list = 44,                  /* arg_list  */
+  YYSYMBOL_args = 45,                      /* args  */
+  YYSYMBOL_arg = 46,                       /* arg  */
+  YYSYMBOL_fcond = 47,                     /* fcond  */
+  YYSYMBOL_func_body = 48,                 /* func_body  */
+  YYSYMBOL_fblock = 49,                    /* fblock  */
+  YYSYMBOL_fblock_stmt = 50,               /* fblock_stmt  */
+  YYSYMBOL_51_7 = 51,                      /* $@7  */
+  YYSYMBOL_52_8 = 52,                      /* $@8  */
+  YYSYMBOL_53_9 = 53                       /* $@9  */
 };
 typedef enum yysymbol_kind_t yysymbol_kind_t;
 
@@ -904,16 +588,16 @@ union yyalloc
 /* YYFINAL -- State number of the termination state.  */
 #define YYFINAL  2
 /* YYLAST -- Last index in YYTABLE.  */
-#define YYLAST   114
+#define YYLAST   113
 
 /* YYNTOKENS -- Number of terminals.  */
 #define YYNTOKENS  28
 /* YYNNTS -- Number of nonterminals.  */
-#define YYNNTS  25
+#define YYNNTS  26
 /* YYNRULES -- Number of rules.  */
-#define YYNRULES  65
+#define YYNRULES  63
 /* YYNSTATES -- Number of states.  */
-#define YYNSTATES  116
+#define YYNSTATES  114
 
 /* YYMAXUTOK -- Last valid token kind.  */
 #define YYMAXUTOK   276
@@ -964,13 +648,13 @@ static const yytype_int8 yytranslate[] =
 /* YYRLINE[YYN] -- Source line where rule number YYN was defined.  */
 static const yytype_int16 yyrline[] =
 {
-       0,   469,   469,   471,   475,   476,   481,   489,   493,   499,
-     492,   510,   510,   521,   521,   524,   527,   533,   539,   545,
-     553,   562,   563,   567,   583,   587,   593,   595,   599,   600,
-     604,   606,   608,   614,   615,   619,   620,   624,   626,   632,
-     646,   647,   648,   649,   650,   651,   652,   653,   654,   655,
-     656,   657,   661,   665,   666,   670,   676,   682,   675,   687,
-     689,   694,   695,   699,   701,   703
+       0,   133,   133,   135,   139,   140,   144,   145,   147,   149,
+     146,   153,   152,   157,   159,   156,   162,   162,   164,   169,
+     172,   175,   178,   184,   185,   189,   191,   193,   197,   199,
+     203,   204,   208,   209,   210,   213,   215,   219,   220,   224,
+     226,   228,   234,   235,   236,   237,   238,   239,   240,   241,
+     242,   243,   244,   245,   249,   253,   254,   258,   260,   262,
+     259,   265,   267,   266
 };
 #endif
 
@@ -986,15 +670,14 @@ static const char *yysymbol_name (yysymbol_kind_t yysymbol) YY_ATTRIBUTE_UNUSED;
    First, the terminals, then, starting at YYNTOKENS, nonterminals.  */
 static const char *const yytname[] =
 {
-  "\"end of file\"", "error", "\"invalid token\"", "TOK_IDENT",
-  "TOK_STRING", "TOK_NUMBER", "TOK_IF", "TOK_ELSE", "TOK_GEN", "TOK_FUNC",
+  "\"end of file\"", "error", "\"invalid token\"", "TOK_NUMBER",
+  "TOK_IDENT", "TOK_STRING", "TOK_IF", "TOK_ELSE", "TOK_GEN", "TOK_FUNC",
   "TOK_GT", "TOK_LT", "TOK_GTE", "TOK_LTE", "TOK_EQ", "TOK_NEQ", "TOK_P",
   "TOK_H1", "TOK_QUA", "TOK_MAKE", "TOK_ASSIGN", "IF_END", "'\\n'", "','",
   "'('", "')'", "'['", "']'", "$accept", "input", "line", "stmt", "$@1",
-  "$@2", "$@3", "$@4", "assign", "name_list", "name_item", "param_list",
-  "params", "param", "arg_list", "args", "arg", "fcond", "func_body",
-  "fblock", "fblock_stmt", "$@5", "$@6", "func_name_list",
-  "func_name_item", YY_NULLPTR
+  "$@2", "$@3", "$@4", "$@5", "$@6", "assign", "name_list", "name_item",
+  "param_list", "params", "param", "arg_list", "args", "arg", "fcond",
+  "func_body", "fblock", "fblock_stmt", "$@7", "$@8", "$@9", YY_NULLPTR
 };
 
 static const char *
@@ -1004,7 +687,7 @@ yysymbol_name (yysymbol_kind_t yysymbol)
 }
 #endif
 
-#define YYPACT_NINF (-95)
+#define YYPACT_NINF (-86)
 
 #define yypact_value_is_default(Yyn) \
   ((Yyn) == YYPACT_NINF)
@@ -1018,18 +701,18 @@ yysymbol_name (yysymbol_kind_t yysymbol)
    STATE-NUM.  */
 static const yytype_int8 yypact[] =
 {
-     -95,    38,   -95,   -10,     4,     7,    12,    19,    21,    34,
-      -1,   -95,   -95,    17,   -95,    39,    26,    54,    22,    23,
-      35,    42,    50,    57,   -95,   -95,   -95,    -1,   -95,   -95,
-     -95,   -95,   -95,   -95,    63,    52,   -95,    28,    48,    78,
-      80,    82,    89,   -95,   -95,   -95,    76,    91,    92,   -95,
-     -95,    26,   -95,   -95,   -95,   -95,   -95,   -95,   -95,   -95,
-     -95,   -95,   -95,   -95,    73,    -1,    32,   -95,   -95,   -95,
-     -95,    79,     4,    93,     1,   -95,     0,   -95,    -1,    97,
-      98,    99,    71,    81,   -95,    83,    84,   -95,   -95,   -95,
-       1,   -95,   100,   -95,   -95,   -95,   -95,    85,    32,   -95,
-       1,   -95,   -95,    73,   -95,    73,     1,    73,   -95,    73,
-      55,    73,   102,   -95,    73,   -95
+     -86,     4,   -86,   -15,     2,    11,     3,    24,    26,    34,
+      -2,   -86,   -86,    28,   -86,    50,   -86,    58,    23,    37,
+     -86,    42,    46,    54,   -86,   -86,   -86,    -2,   -86,   -86,
+     -86,    49,    12,    32,    80,    81,    84,    85,   -86,   -86,
+      67,    87,    88,    91,   -86,   -86,   -86,   -86,    70,    73,
+     -86,   -86,   -86,   -86,   -86,   -86,   -86,   -86,   -86,   -86,
+     -86,   -86,   -86,    59,    -2,    64,   -86,   -86,   -86,   -86,
+      49,    77,     2,    95,    -2,   -86,    25,   -86,    -2,    96,
+      97,    98,    74,    82,   -86,   -86,    83,    89,    -2,   100,
+     -86,   -86,   -86,   -86,    86,    64,   -86,   -86,   -86,   -86,
+     -86,    59,    -2,    59,    59,    41,    -2,    59,   -86,    59,
+     103,   -86,    59,   -86
 };
 
 /* YYDEFACT[STATE-NUM] -- Default reduction number in state STATE-NUM.
@@ -1037,34 +720,34 @@ static const yytype_int8 yypact[] =
    means the default is an error.  */
 static const yytype_int8 yydefact[] =
 {
-       2,     0,     1,    16,     0,     0,     0,     0,     0,     0,
-       0,     4,     3,     0,     6,     0,    33,     0,     0,     0,
-       0,     0,     0,     0,    23,    24,    25,     7,    21,     5,
-      20,    39,    37,    38,     0,    34,    35,     0,     0,     0,
-       0,     0,     0,     8,    11,    13,     0,     0,     0,    22,
-      15,     0,    46,    40,    47,    41,    48,    42,    49,    43,
-      50,    44,    51,    45,     0,     0,    26,    18,    17,    19,
-      36,     0,     0,     0,     0,    55,     0,    53,    12,     0,
-       0,     0,     0,    27,    28,     0,     0,    63,    64,    65,
-      59,    61,     0,    54,    30,    31,    32,     0,     0,    56,
-       0,    62,     9,     0,    29,     0,    60,     0,    14,    52,
-       0,    10,     0,    57,     0,    58
+       2,     0,     1,    18,     0,     0,     0,     0,     0,     0,
+       0,     4,     3,     0,     6,     0,    16,     0,     0,     0,
+      13,     0,     0,     0,    25,    26,    27,     7,    23,     5,
+      22,    35,     0,     0,     0,     0,     0,     0,     8,    11,
+       0,     0,     0,     0,    24,    40,    41,    39,     0,    36,
+      37,    42,    48,    43,    49,    44,    50,    45,    51,    46,
+      52,    47,    53,     0,     0,    28,    20,    19,    21,    17,
+       0,     0,     0,     0,     0,    57,     0,    55,    12,     0,
+       0,     0,     0,    29,    30,    38,     0,     0,    61,     0,
+      56,    32,    33,    34,     0,     0,    58,    62,     9,    14,
+      31,     0,     0,     0,     0,     0,    63,    10,    15,    54,
+       0,    59,     0,    60
 };
 
 /* YYPGOTO[NTERM-NUM].  */
 static const yytype_int8 yypgoto[] =
 {
-     -95,   -95,   -95,   -95,   -95,   -95,   -95,   -95,   104,    45,
-     -27,   -95,   -95,    13,   -95,   -95,    61,    41,   -95,   -94,
-     -75,   -95,   -95,    14,   -85
+     -86,   -86,   -86,   -86,   -86,   -86,   -86,   -86,   -86,   -86,
+     102,   -63,   -27,   -86,   -86,     9,   -86,   -86,    43,    39,
+     -86,   -85,   -73,   -86,   -86,   -86
 };
 
 /* YYDEFGOTO[NTERM-NUM].  */
 static const yytype_int8 yydefgoto[] =
 {
-       0,     1,    12,    13,    64,   107,    65,    66,    75,    27,
-      28,    82,    83,    84,    34,    35,    36,    18,   108,    76,
-      77,   105,   114,    90,    91
+       0,     1,    12,    13,    63,   103,    64,    40,   104,    31,
+      75,    27,    28,    82,    83,    84,    48,    49,    50,    18,
+     108,    76,    77,   101,   112,   102
 };
 
 /* YYTABLE[YYPACT[STATE-NUM]] -- What to do in state STATE-NUM.  If
@@ -1072,76 +755,76 @@ static const yytype_int8 yydefgoto[] =
    number is the opposite.  If YYTABLE_NINF, syntax error.  */
 static const yytype_int8 yytable[] =
 {
-      49,    93,    24,    71,    87,   101,    72,    17,    73,   109,
-      15,   110,    19,   111,    16,    20,     7,     8,     9,    74,
-     115,   101,    21,    92,    22,    25,    26,    88,    89,    31,
-      32,    33,    52,    53,    93,    93,    93,    23,     2,    29,
-      93,     3,    44,    30,     4,    43,     5,     6,    79,    80,
-      81,    49,    54,    55,     7,     8,     9,    10,    71,    45,
-      11,    72,    46,    73,    37,    38,    39,    40,    41,    42,
-      47,     7,     8,     9,    74,    51,    71,    48,   112,    72,
-      67,    73,    56,    57,    58,    59,    60,    61,    50,     7,
-       8,     9,    74,    62,    63,    68,    97,    69,    86,    15,
-      94,    95,    96,   100,    98,    14,    99,   102,   103,   113,
-      78,   104,    70,    85,   106
+      44,    78,    24,    90,     2,    15,    17,    20,     3,    16,
+       4,    88,     5,     6,    19,    51,   105,    52,   107,   109,
+       7,     8,     9,    10,    25,    26,    11,   113,    21,    71,
+      22,    72,    90,    73,    90,    53,    90,    54,    23,   106,
+      90,     7,     8,     9,    74,    71,    38,    72,    89,    73,
+      29,    44,    45,    46,    47,    30,    39,     7,     8,     9,
+      74,    44,    41,    71,   110,    72,    42,    73,    32,    33,
+      34,    35,    36,    37,    43,     7,     8,     9,    74,    44,
+      79,    80,    81,    55,    57,    56,    58,    59,    61,    60,
+      62,    65,    66,    67,    68,    69,    70,    15,    87,    94,
+      91,    92,    93,    14,   100,    95,    96,    98,    97,    99,
+     111,    86,     0,    85
 };
 
 static const yytype_int8 yycheck[] =
 {
-      27,    76,     3,     3,     3,    90,     6,     3,     8,   103,
-      20,   105,     5,   107,    24,     3,    16,    17,    18,    19,
-     114,   106,     3,    23,     3,    26,    27,    26,    27,     3,
-       4,     5,     4,     5,   109,   110,   111,     3,     0,    22,
-     115,     3,    19,     4,     6,    23,     8,     9,    16,    17,
-      18,    78,     4,     5,    16,    17,    18,    19,     3,    24,
-      22,     6,    20,     8,    10,    11,    12,    13,    14,    15,
-      20,    16,    17,    18,    19,    23,     3,    20,    23,     6,
-       4,     8,     4,     5,     4,     5,     4,     5,    25,    16,
-      17,    18,    19,     4,     5,     4,    25,     5,     5,    20,
-       3,     3,     3,    19,    23,     1,    23,     7,    23,     7,
-      65,    98,    51,    72,   100
+      27,    64,     4,    76,     0,    20,     4,     4,     4,    24,
+       6,    74,     8,     9,     3,     3,   101,     5,   103,   104,
+      16,    17,    18,    19,    26,    27,    22,   112,     4,     4,
+       4,     6,   105,     8,   107,     3,   109,     5,     4,   102,
+     113,    16,    17,    18,    19,     4,    23,     6,    23,     8,
+      22,    78,     3,     4,     5,     5,    19,    16,    17,    18,
+      19,    88,    20,     4,    23,     6,    20,     8,    10,    11,
+      12,    13,    14,    15,    20,    16,    17,    18,    19,   106,
+      16,    17,    18,     3,     3,     5,     5,     3,     3,     5,
+       5,    24,     5,     5,     3,    25,    23,    20,     3,    25,
+       4,     4,     4,     1,    95,    23,    23,     7,    19,    23,
+       7,    72,    -1,    70
 };
 
 /* YYSTOS[STATE-NUM] -- The symbol kind of the accessing symbol of
    state STATE-NUM.  */
 static const yytype_int8 yystos[] =
 {
-       0,    29,     0,     3,     6,     8,     9,    16,    17,    18,
-      19,    22,    30,    31,    36,    20,    24,     3,    45,     5,
-       3,     3,     3,     3,     3,    26,    27,    37,    38,    22,
-       4,     3,     4,     5,    42,    43,    44,    10,    11,    12,
-      13,    14,    15,    23,    19,    24,    20,    20,    20,    38,
-      25,    23,     4,     5,     4,     5,     4,     5,     4,     5,
-       4,     5,     4,     5,    32,    34,    35,     4,     4,     5,
-      44,     3,     6,     8,    19,    36,    47,    48,    37,    16,
-      17,    18,    39,    40,    41,    45,     5,     3,    26,    27,
-      51,    52,    23,    48,     3,     3,     3,    25,    23,    23,
-      19,    52,     7,    23,    41,    49,    51,    33,    46,    47,
-      47,    47,    23,     7,    50,    47
+       0,    29,     0,     4,     6,     8,     9,    16,    17,    18,
+      19,    22,    30,    31,    38,    20,    24,     4,    47,     3,
+       4,     4,     4,     4,     4,    26,    27,    39,    40,    22,
+       5,    37,    10,    11,    12,    13,    14,    15,    23,    19,
+      35,    20,    20,    20,    40,     3,     4,     5,    44,    45,
+      46,     3,     5,     3,     5,     3,     5,     3,     5,     3,
+       5,     3,     5,    32,    34,    24,     5,     5,     3,    25,
+      23,     4,     6,     8,    19,    38,    49,    50,    39,    16,
+      17,    18,    41,    42,    43,    46,    47,     3,    39,    23,
+      50,     4,     4,     4,    25,    23,    23,    19,     7,    23,
+      43,    51,    53,    33,    36,    49,    39,    49,    48,    49,
+      23,     7,    52,    49
 };
 
 /* YYR1[RULE-NUM] -- Symbol kind of the left-hand side of rule RULE-NUM.  */
 static const yytype_int8 yyr1[] =
 {
        0,    28,    29,    29,    30,    30,    31,    31,    32,    33,
-      31,    34,    31,    35,    31,    31,    31,    36,    36,    36,
-      36,    37,    37,    38,    38,    38,    39,    39,    40,    40,
-      41,    41,    41,    42,    42,    43,    43,    44,    44,    44,
-      45,    45,    45,    45,    45,    45,    45,    45,    45,    45,
-      45,    45,    46,    47,    47,    48,    49,    50,    48,    48,
-      48,    51,    51,    52,    52,    52
+      31,    34,    31,    35,    36,    31,    37,    31,    31,    38,
+      38,    38,    38,    39,    39,    40,    40,    40,    41,    41,
+      42,    42,    43,    43,    43,    44,    44,    45,    45,    46,
+      46,    46,    47,    47,    47,    47,    47,    47,    47,    47,
+      47,    47,    47,    47,    48,    49,    49,    50,    51,    52,
+      50,    50,    53,    50
 };
 
 /* YYR2[RULE-NUM] -- Number of symbols on the right-hand side of rule RULE-NUM.  */
 static const yytype_int8 yyr2[] =
 {
        0,     2,     0,     2,     1,     2,     1,     2,     0,     0,
-       9,     0,     5,     0,     8,     4,     1,     4,     4,     4,
-       3,     1,     2,     1,     1,     1,     0,     1,     1,     3,
-       2,     2,     2,     0,     1,     1,     3,     1,     1,     1,
-       3,     3,     3,     3,     3,     3,     3,     3,     3,     3,
-       3,     3,     1,     1,     2,     1,     0,     0,     9,     2,
-       4,     1,     2,     1,     1,     1
+       9,     0,     5,     0,     0,     9,     0,     5,     1,     4,
+       4,     4,     3,     1,     2,     1,     1,     1,     0,     1,
+       1,     3,     2,     2,     2,     0,     1,     1,     3,     1,
+       1,     1,     3,     3,     3,     3,     3,     3,     3,     3,
+       3,     3,     3,     3,     1,     1,     2,     1,     0,     0,
+       9,     2,     0,     5
 };
 
 
@@ -1604,365 +1287,259 @@ yyreduce:
   YY_REDUCE_PRINT (yyn);
   switch (yyn)
     {
-  case 6: /* stmt: assign  */
-#line 482 "parser.y"
-      {
-          sym_set((yyvsp[0].assign).tag, (yyvsp[0].assign).name, (yyvsp[0].assign).value);
-          free((yyvsp[0].assign).tag);
-          free((yyvsp[0].assign).name);
-          free((yyvsp[0].assign).value);
-      }
-#line 1616 "parser.tab.c"
-    break;
-
-  case 7: /* stmt: TOK_MAKE name_list  */
-#line 490 "parser.y"
-      { }
-#line 1622 "parser.tab.c"
-    break;
-
   case 8: /* $@1: %empty  */
-#line 493 "parser.y"
-      {
-          if_capture_begin((yyvsp[-1].cond).name, (yyvsp[-1].cond).op, (yyvsp[-1].cond).num, (yyvsp[-1].cond).str);
-          free((yyvsp[-1].cond).name);
-          free((yyvsp[-1].cond).str);
-      }
-#line 1632 "parser.tab.c"
+#line 147 "parser.y"
+      { emit("if (%s) {\n", (yyvsp[-1].var)); }
+#line 1294 "parser.tab.c"
     break;
 
   case 9: /* $@2: %empty  */
-#line 499 "parser.y"
-      {
-          if_capture_switch();
-      }
-#line 1640 "parser.tab.c"
+#line 149 "parser.y"
+      { emit("} else {\n"); }
+#line 1300 "parser.tab.c"
     break;
 
   case 10: /* stmt: TOK_IF fcond ',' $@1 fblock ',' TOK_ELSE $@2 fblock  */
-#line 503 "parser.y"
-      {
-          func_stmt *ifn = if_capture_end();
-          if (ifn) exec_func_stmt(ifn);
-          cap_head = NULL;
-          cap_tail = NULL;
-      }
-#line 1651 "parser.tab.c"
+#line 151 "parser.y"
+      { emit("}\n"); }
+#line 1306 "parser.tab.c"
     break;
 
   case 11: /* $@3: %empty  */
-#line 510 "parser.y"
-                                  { in_gen = 1; gen_items_count = 0; }
-#line 1657 "parser.tab.c"
+#line 153 "parser.y"
+      { emit("for (int _i = 0; _i < %d; _i++) {\n", (yyvsp[-1].val)); }
+#line 1312 "parser.tab.c"
     break;
 
   case 12: /* stmt: TOK_GEN TOK_NUMBER TOK_MAKE $@3 name_list  */
-#line 512 "parser.y"
-      {
-          in_gen = 0;
-          int n = (yyvsp[-3].num);
-          if (n < 0) n = 0;
-          for (int i = 0; i < n; i++)
-              emit_items();
-          gen_items_count = 0;
-      }
-#line 1670 "parser.tab.c"
+#line 155 "parser.y"
+      { emit("}\n"); }
+#line 1318 "parser.tab.c"
     break;
 
   case 13: /* $@4: %empty  */
-#line 521 "parser.y"
-                             { func_begin((yyvsp[-1].str)); }
-#line 1676 "parser.tab.c"
+#line 157 "parser.y"
+      { fun_begin((yyvsp[0].var)); }
+#line 1324 "parser.tab.c"
     break;
 
-  case 14: /* stmt: TOK_FUNC TOK_IDENT '(' $@4 param_list ')' ',' func_body  */
-#line 522 "parser.y"
-      { func_end(); free((yyvsp[-6].str)); }
-#line 1682 "parser.tab.c"
+  case 14: /* $@5: %empty  */
+#line 159 "parser.y"
+      { fun_header(); }
+#line 1330 "parser.tab.c"
     break;
 
-  case 15: /* stmt: TOK_IDENT '(' arg_list ')'  */
-#line 525 "parser.y"
-      { func_call((yyvsp[-3].str)); free((yyvsp[-3].str)); }
-#line 1688 "parser.tab.c"
+  case 15: /* stmt: TOK_FUNC TOK_IDENT $@4 '(' param_list ')' ',' $@5 func_body  */
+#line 161 "parser.y"
+      { fun_end(); }
+#line 1336 "parser.tab.c"
     break;
 
-  case 16: /* stmt: TOK_IDENT  */
-#line 528 "parser.y"
-      { func_call((yyvsp[0].str)); free((yyvsp[0].str)); }
-#line 1694 "parser.tab.c"
+  case 16: /* $@6: %empty  */
+#line 162 "parser.y"
+                    { nargs = 0; }
+#line 1342 "parser.tab.c"
     break;
 
-  case 17: /* assign: TOK_H1 TOK_IDENT TOK_ASSIGN TOK_STRING  */
-#line 534 "parser.y"
-      {
-          (yyval.assign).tag   = strdup("h1");
-          (yyval.assign).name  = (yyvsp[-2].str);
-          (yyval.assign).value = (yyvsp[0].str);
-      }
-#line 1704 "parser.tab.c"
+  case 17: /* stmt: TOK_IDENT '(' $@6 arg_list ')'  */
+#line 163 "parser.y"
+      { emit_call((yyvsp[-4].var)); }
+#line 1348 "parser.tab.c"
     break;
 
-  case 18: /* assign: TOK_P TOK_IDENT TOK_ASSIGN TOK_STRING  */
-#line 540 "parser.y"
-      {
-          (yyval.assign).tag   = strdup("p");
-          (yyval.assign).name  = (yyvsp[-2].str);
-          (yyval.assign).value = (yyvsp[0].str);
-      }
-#line 1714 "parser.tab.c"
+  case 18: /* stmt: TOK_IDENT  */
+#line 165 "parser.y"
+      { emit("hf_%s();\n", (yyvsp[0].var)); }
+#line 1354 "parser.tab.c"
     break;
 
-  case 19: /* assign: TOK_QUA TOK_IDENT TOK_ASSIGN TOK_NUMBER  */
-#line 546 "parser.y"
-      {
-          char buf[64];
-          sprintf(buf, "%d", (yyvsp[0].num));
-          (yyval.assign).tag   = strdup("qua");
-          (yyval.assign).name  = (yyvsp[-2].str);
-          (yyval.assign).value = strdup(buf);
-      }
-#line 1726 "parser.tab.c"
+  case 19: /* assign: TOK_H1 TOK_IDENT TOK_ASSIGN TOK_STRING  */
+#line 170 "parser.y"
+      { usevar((yyvsp[-2].var));
+        emit("v_%s.tag = \"h1\"; v_%s.val = \"%s\";\n", (yyvsp[-2].var), (yyvsp[-2].var), (yyvsp[0].var)); }
+#line 1361 "parser.tab.c"
     break;
 
-  case 20: /* assign: TOK_IDENT TOK_ASSIGN TOK_STRING  */
-#line 554 "parser.y"
-      {
-          (yyval.assign).tag   = strdup("");
-          (yyval.assign).name  = (yyvsp[-2].str);
-          (yyval.assign).value = (yyvsp[0].str);
-      }
-#line 1736 "parser.tab.c"
+  case 20: /* assign: TOK_P TOK_IDENT TOK_ASSIGN TOK_STRING  */
+#line 173 "parser.y"
+      { usevar((yyvsp[-2].var));
+        emit("v_%s.tag = \"p\"; v_%s.val = \"%s\";\n", (yyvsp[-2].var), (yyvsp[-2].var), (yyvsp[0].var)); }
+#line 1368 "parser.tab.c"
     break;
 
-  case 23: /* name_item: TOK_IDENT  */
-#line 568 "parser.y"
-      {
-          if (in_gen) {
-              if (gen_items_count < MAX_ITEMS)
-                  gen_push_var((yyvsp[0].str));
-              free((yyvsp[0].str));
-          } else {
-              sym_entry *e = sym_find_by_name((yyvsp[0].str));
-              if (e) {
-                  emit("<%s>%s</%s>\n", e->tag, e->value, e->tag);
-              } else {
-                  fprintf(stderr, "Variable not found: %s\n", (yyvsp[0].str));
-              }
-              free((yyvsp[0].str));
-          }
-      }
-#line 1756 "parser.tab.c"
+  case 21: /* assign: TOK_QUA TOK_IDENT TOK_ASSIGN TOK_NUMBER  */
+#line 176 "parser.y"
+      { usevar((yyvsp[-2].var));
+        emit("v_%s.tag = \"qua\"; v_%s.val = \"%d\";\n", (yyvsp[-2].var), (yyvsp[-2].var), (yyvsp[0].val)); }
+#line 1375 "parser.tab.c"
     break;
 
-  case 24: /* name_item: '['  */
-#line 584 "parser.y"
-      {
-          if (in_gen) gen_push_div(1); else emit("<div>\n");
-      }
-#line 1764 "parser.tab.c"
+  case 22: /* assign: TOK_IDENT TOK_ASSIGN TOK_STRING  */
+#line 179 "parser.y"
+      { usevar((yyvsp[-2].var));
+        emit("v_%s.val = \"%s\";\n", (yyvsp[-2].var), (yyvsp[0].var)); }
+#line 1382 "parser.tab.c"
     break;
 
-  case 25: /* name_item: ']'  */
-#line 588 "parser.y"
-      {
-          if (in_gen) gen_push_div(2); else emit("</div>\n");
-      }
-#line 1772 "parser.tab.c"
+  case 25: /* name_item: TOK_IDENT  */
+#line 190 "parser.y"
+      { out_var((yyvsp[0].var)); }
+#line 1388 "parser.tab.c"
     break;
 
-  case 30: /* param: TOK_P TOK_IDENT  */
-#line 605 "parser.y"
-      { func_add_param("p", (yyvsp[0].str)); free((yyvsp[0].str)); }
-#line 1778 "parser.tab.c"
+  case 26: /* name_item: '['  */
+#line 192 "parser.y"
+      { emit("printf(\"<div>\\n\");\n"); }
+#line 1394 "parser.tab.c"
     break;
 
-  case 31: /* param: TOK_H1 TOK_IDENT  */
-#line 607 "parser.y"
-      { func_add_param("h1", (yyvsp[0].str)); free((yyvsp[0].str)); }
-#line 1784 "parser.tab.c"
+  case 27: /* name_item: ']'  */
+#line 194 "parser.y"
+      { emit("printf(\"</div>\\n\");\n"); }
+#line 1400 "parser.tab.c"
     break;
 
-  case 32: /* param: TOK_QUA TOK_IDENT  */
-#line 609 "parser.y"
-      { func_add_param("qua", (yyvsp[0].str)); free((yyvsp[0].str)); }
-#line 1790 "parser.tab.c"
+  case 32: /* param: TOK_P TOK_IDENT  */
+#line 208 "parser.y"
+                       { add_param("p",  (yyvsp[0].var)); }
+#line 1406 "parser.tab.c"
     break;
 
-  case 33: /* arg_list: %empty  */
-#line 614 "parser.y"
-      { call_arg_count = 0; }
-#line 1796 "parser.tab.c"
+  case 33: /* param: TOK_H1 TOK_IDENT  */
+#line 209 "parser.y"
+                       { add_param("h1", (yyvsp[0].var)); }
+#line 1412 "parser.tab.c"
     break;
 
-  case 37: /* arg: TOK_STRING  */
-#line 625 "parser.y"
-      { call_arg_push((yyvsp[0].str)); free((yyvsp[0].str)); }
-#line 1802 "parser.tab.c"
+  case 34: /* param: TOK_QUA TOK_IDENT  */
+#line 210 "parser.y"
+                        { add_param("qua", (yyvsp[0].var)); }
+#line 1418 "parser.tab.c"
     break;
 
-  case 38: /* arg: TOK_NUMBER  */
-#line 627 "parser.y"
-      {
-          char buf[64];
-          sprintf(buf, "%d", (yyvsp[0].num));
-          call_arg_push(buf);
-      }
-#line 1812 "parser.tab.c"
+  case 39: /* arg: TOK_STRING  */
+#line 225 "parser.y"
+      { if (nargs < MAX_ARGS) sprintf(argbuf[nargs++], "mkval(\"%s\")", (yyvsp[0].var)); }
+#line 1424 "parser.tab.c"
     break;
 
-  case 39: /* arg: TOK_IDENT  */
-#line 633 "parser.y"
-      {
-          sym_entry *e = sym_find_by_name((yyvsp[0].str));
-          if (e) {
-              call_arg_push(e->value);
-          } else {
-              fprintf(stderr, "Variable not found: %s\n", (yyvsp[0].str));
-              call_arg_push("");
-          }
-          free((yyvsp[0].str));
-      }
-#line 1827 "parser.tab.c"
+  case 40: /* arg: TOK_NUMBER  */
+#line 227 "parser.y"
+      { if (nargs < MAX_ARGS) sprintf(argbuf[nargs++], "mkval(\"%d\")", (yyvsp[0].val)); }
+#line 1430 "parser.tab.c"
     break;
 
-  case 40: /* fcond: TOK_IDENT TOK_GT TOK_NUMBER  */
-#line 646 "parser.y"
-                                   { (yyval.cond).name = (yyvsp[-2].str); (yyval.cond).op = 1; (yyval.cond).num = (yyvsp[0].num); (yyval.cond).str = NULL; }
-#line 1833 "parser.tab.c"
+  case 41: /* arg: TOK_IDENT  */
+#line 229 "parser.y"
+      { usevar((yyvsp[0].var));
+        if (nargs < MAX_ARGS) sprintf(argbuf[nargs++], "v_%s", (yyvsp[0].var)); }
+#line 1437 "parser.tab.c"
     break;
 
-  case 41: /* fcond: TOK_IDENT TOK_LT TOK_NUMBER  */
-#line 647 "parser.y"
-                                   { (yyval.cond).name = (yyvsp[-2].str); (yyval.cond).op = 2; (yyval.cond).num = (yyvsp[0].num); (yyval.cond).str = NULL; }
-#line 1839 "parser.tab.c"
+  case 42: /* fcond: TOK_IDENT TOK_GT TOK_NUMBER  */
+#line 234 "parser.y"
+                                   { usevar((yyvsp[-2].var)); sprintf((yyval.var), "atoi(v_%s.val) > %d",  (yyvsp[-2].var), (yyvsp[0].val)); }
+#line 1443 "parser.tab.c"
     break;
 
-  case 42: /* fcond: TOK_IDENT TOK_GTE TOK_NUMBER  */
-#line 648 "parser.y"
-                                   { (yyval.cond).name = (yyvsp[-2].str); (yyval.cond).op = 3; (yyval.cond).num = (yyvsp[0].num); (yyval.cond).str = NULL; }
-#line 1845 "parser.tab.c"
+  case 43: /* fcond: TOK_IDENT TOK_LT TOK_NUMBER  */
+#line 235 "parser.y"
+                                   { usevar((yyvsp[-2].var)); sprintf((yyval.var), "atoi(v_%s.val) < %d",  (yyvsp[-2].var), (yyvsp[0].val)); }
+#line 1449 "parser.tab.c"
     break;
 
-  case 43: /* fcond: TOK_IDENT TOK_LTE TOK_NUMBER  */
-#line 649 "parser.y"
-                                   { (yyval.cond).name = (yyvsp[-2].str); (yyval.cond).op = 4; (yyval.cond).num = (yyvsp[0].num); (yyval.cond).str = NULL; }
-#line 1851 "parser.tab.c"
+  case 44: /* fcond: TOK_IDENT TOK_GTE TOK_NUMBER  */
+#line 236 "parser.y"
+                                   { usevar((yyvsp[-2].var)); sprintf((yyval.var), "atoi(v_%s.val) >= %d", (yyvsp[-2].var), (yyvsp[0].val)); }
+#line 1455 "parser.tab.c"
     break;
 
-  case 44: /* fcond: TOK_IDENT TOK_EQ TOK_NUMBER  */
-#line 650 "parser.y"
-                                   { (yyval.cond).name = (yyvsp[-2].str); (yyval.cond).op = 5; (yyval.cond).num = (yyvsp[0].num); (yyval.cond).str = NULL; }
-#line 1857 "parser.tab.c"
+  case 45: /* fcond: TOK_IDENT TOK_LTE TOK_NUMBER  */
+#line 237 "parser.y"
+                                   { usevar((yyvsp[-2].var)); sprintf((yyval.var), "atoi(v_%s.val) <= %d", (yyvsp[-2].var), (yyvsp[0].val)); }
+#line 1461 "parser.tab.c"
     break;
 
-  case 45: /* fcond: TOK_IDENT TOK_NEQ TOK_NUMBER  */
-#line 651 "parser.y"
-                                   { (yyval.cond).name = (yyvsp[-2].str); (yyval.cond).op = 6; (yyval.cond).num = (yyvsp[0].num); (yyval.cond).str = NULL; }
-#line 1863 "parser.tab.c"
+  case 46: /* fcond: TOK_IDENT TOK_EQ TOK_NUMBER  */
+#line 238 "parser.y"
+                                   { usevar((yyvsp[-2].var)); sprintf((yyval.var), "atoi(v_%s.val) == %d", (yyvsp[-2].var), (yyvsp[0].val)); }
+#line 1467 "parser.tab.c"
     break;
 
-  case 46: /* fcond: TOK_IDENT TOK_GT TOK_STRING  */
-#line 652 "parser.y"
-                                   { (yyval.cond).name = (yyvsp[-2].str); (yyval.cond).op = 1; (yyval.cond).num = 0; (yyval.cond).str = (yyvsp[0].str); }
-#line 1869 "parser.tab.c"
+  case 47: /* fcond: TOK_IDENT TOK_NEQ TOK_NUMBER  */
+#line 239 "parser.y"
+                                   { usevar((yyvsp[-2].var)); sprintf((yyval.var), "atoi(v_%s.val) != %d", (yyvsp[-2].var), (yyvsp[0].val)); }
+#line 1473 "parser.tab.c"
     break;
 
-  case 47: /* fcond: TOK_IDENT TOK_LT TOK_STRING  */
-#line 653 "parser.y"
-                                   { (yyval.cond).name = (yyvsp[-2].str); (yyval.cond).op = 2; (yyval.cond).num = 0; (yyval.cond).str = (yyvsp[0].str); }
-#line 1875 "parser.tab.c"
+  case 48: /* fcond: TOK_IDENT TOK_GT TOK_STRING  */
+#line 240 "parser.y"
+                                   { usevar((yyvsp[-2].var)); sprintf((yyval.var), "strcmp(v_%s.val, \"%s\") > 0",  (yyvsp[-2].var), (yyvsp[0].var)); }
+#line 1479 "parser.tab.c"
     break;
 
-  case 48: /* fcond: TOK_IDENT TOK_GTE TOK_STRING  */
-#line 654 "parser.y"
-                                   { (yyval.cond).name = (yyvsp[-2].str); (yyval.cond).op = 3; (yyval.cond).num = 0; (yyval.cond).str = (yyvsp[0].str); }
-#line 1881 "parser.tab.c"
+  case 49: /* fcond: TOK_IDENT TOK_LT TOK_STRING  */
+#line 241 "parser.y"
+                                   { usevar((yyvsp[-2].var)); sprintf((yyval.var), "strcmp(v_%s.val, \"%s\") < 0",  (yyvsp[-2].var), (yyvsp[0].var)); }
+#line 1485 "parser.tab.c"
     break;
 
-  case 49: /* fcond: TOK_IDENT TOK_LTE TOK_STRING  */
-#line 655 "parser.y"
-                                   { (yyval.cond).name = (yyvsp[-2].str); (yyval.cond).op = 4; (yyval.cond).num = 0; (yyval.cond).str = (yyvsp[0].str); }
-#line 1887 "parser.tab.c"
+  case 50: /* fcond: TOK_IDENT TOK_GTE TOK_STRING  */
+#line 242 "parser.y"
+                                   { usevar((yyvsp[-2].var)); sprintf((yyval.var), "strcmp(v_%s.val, \"%s\") >= 0", (yyvsp[-2].var), (yyvsp[0].var)); }
+#line 1491 "parser.tab.c"
     break;
 
-  case 50: /* fcond: TOK_IDENT TOK_EQ TOK_STRING  */
-#line 656 "parser.y"
-                                   { (yyval.cond).name = (yyvsp[-2].str); (yyval.cond).op = 5; (yyval.cond).num = 0; (yyval.cond).str = (yyvsp[0].str); }
-#line 1893 "parser.tab.c"
+  case 51: /* fcond: TOK_IDENT TOK_LTE TOK_STRING  */
+#line 243 "parser.y"
+                                   { usevar((yyvsp[-2].var)); sprintf((yyval.var), "strcmp(v_%s.val, \"%s\") <= 0", (yyvsp[-2].var), (yyvsp[0].var)); }
+#line 1497 "parser.tab.c"
     break;
 
-  case 51: /* fcond: TOK_IDENT TOK_NEQ TOK_STRING  */
-#line 657 "parser.y"
-                                   { (yyval.cond).name = (yyvsp[-2].str); (yyval.cond).op = 6; (yyval.cond).num = 0; (yyval.cond).str = (yyvsp[0].str); }
-#line 1899 "parser.tab.c"
+  case 52: /* fcond: TOK_IDENT TOK_EQ TOK_STRING  */
+#line 244 "parser.y"
+                                   { usevar((yyvsp[-2].var)); sprintf((yyval.var), "strcmp(v_%s.val, \"%s\") == 0", (yyvsp[-2].var), (yyvsp[0].var)); }
+#line 1503 "parser.tab.c"
     break;
 
-  case 55: /* fblock_stmt: assign  */
-#line 671 "parser.y"
-      {
-          func_add_assign((yyvsp[0].assign).tag, (yyvsp[0].assign).name, (yyvsp[0].assign).value);
-          free((yyvsp[0].assign).tag); free((yyvsp[0].assign).name); free((yyvsp[0].assign).value);
-      }
-#line 1908 "parser.tab.c"
+  case 53: /* fcond: TOK_IDENT TOK_NEQ TOK_STRING  */
+#line 245 "parser.y"
+                                   { usevar((yyvsp[-2].var)); sprintf((yyval.var), "strcmp(v_%s.val, \"%s\") != 0", (yyvsp[-2].var), (yyvsp[0].var)); }
+#line 1509 "parser.tab.c"
     break;
 
-  case 56: /* $@5: %empty  */
-#line 676 "parser.y"
-      {
-          if_capture_begin((yyvsp[-1].cond).name, (yyvsp[-1].cond).op, (yyvsp[-1].cond).num, (yyvsp[-1].cond).str);
-          free((yyvsp[-1].cond).name);
-          free((yyvsp[-1].cond).str);
-      }
-#line 1918 "parser.tab.c"
+  case 58: /* $@7: %empty  */
+#line 260 "parser.y"
+      { emit("if (%s) {\n", (yyvsp[-1].var)); }
+#line 1515 "parser.tab.c"
     break;
 
-  case 57: /* $@6: %empty  */
-#line 682 "parser.y"
-      {
-          if_capture_switch();
-      }
-#line 1926 "parser.tab.c"
+  case 59: /* $@8: %empty  */
+#line 262 "parser.y"
+      { emit("} else {\n"); }
+#line 1521 "parser.tab.c"
     break;
 
-  case 58: /* fblock_stmt: TOK_IF fcond ',' $@5 fblock ',' TOK_ELSE $@6 fblock  */
-#line 686 "parser.y"
-      { if_capture_end(); }
-#line 1932 "parser.tab.c"
+  case 60: /* fblock_stmt: TOK_IF fcond ',' $@7 fblock ',' TOK_ELSE $@8 fblock  */
+#line 264 "parser.y"
+      { emit("}\n"); }
+#line 1527 "parser.tab.c"
     break;
 
-  case 59: /* fblock_stmt: TOK_MAKE func_name_list  */
-#line 688 "parser.y"
-      { func_add_make(1); }
-#line 1938 "parser.tab.c"
+  case 62: /* $@9: %empty  */
+#line 267 "parser.y"
+      { emit("for (int _i = 0; _i < %d; _i++) {\n", (yyvsp[-1].val)); }
+#line 1533 "parser.tab.c"
     break;
 
-  case 60: /* fblock_stmt: TOK_GEN TOK_NUMBER TOK_MAKE func_name_list  */
-#line 690 "parser.y"
-      { func_add_make((yyvsp[-2].num)); }
-#line 1944 "parser.tab.c"
-    break;
-
-  case 63: /* func_name_item: TOK_IDENT  */
-#line 700 "parser.y"
-      { func_body_var((yyvsp[0].str)); free((yyvsp[0].str)); }
-#line 1950 "parser.tab.c"
-    break;
-
-  case 64: /* func_name_item: '['  */
-#line 702 "parser.y"
-      { func_body_div(1); }
-#line 1956 "parser.tab.c"
-    break;
-
-  case 65: /* func_name_item: ']'  */
-#line 704 "parser.y"
-      { func_body_div(2); }
-#line 1962 "parser.tab.c"
+  case 63: /* fblock_stmt: TOK_GEN TOK_NUMBER TOK_MAKE $@9 name_list  */
+#line 269 "parser.y"
+      { emit("}\n"); }
+#line 1539 "parser.tab.c"
     break;
 
 
-#line 1966 "parser.tab.c"
+#line 1543 "parser.tab.c"
 
       default: break;
     }
@@ -2155,7 +1732,7 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 707 "parser.y"
+#line 272 "parser.y"
 
 
 void yyerror(const char *s) {
@@ -2163,20 +1740,9 @@ void yyerror(const char *s) {
 }
 
 int main(void) {
-    // Начинаем HTML-документ
-    emit("<!DOCTYPE html>\n<html>\n<head>\n<meta charset=\"UTF-8\">\n<title>Generated</title>\n</head>\n<body>\n");
-
     if (yyparse() == 0) {
-        emit("</body>\n</html>\n");
-
-        FILE *f = fopen("output.html", "w");
-        if (f) {
-            fputs(output, f);
-            fclose(f);
-            printf("compiled to output.html\n");
-        } else {
-            fprintf(stderr, "Failed to create output.html\n");
-        }
+        save_file();
+        printf("compiled to out.c\n");
     }
     return 0;
 }

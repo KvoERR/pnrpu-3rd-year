@@ -1,0 +1,8 @@
+h1 name = "kostyan"
+p gender = "male"
+qua years = 20
+
+make [[name gender] years]
+
+rule age_func(qua years), h1 age = "" if years > 18, age = "old", else age = "young" make age
+age_func(years)

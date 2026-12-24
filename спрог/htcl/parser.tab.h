@@ -54,9 +54,9 @@ extern int yydebug;
     YYEOF = 0,                     /* "end of file"  */
     YYerror = 256,                 /* error  */
     YYUNDEF = 257,                 /* "invalid token"  */
-    TOK_IDENT = 258,               /* TOK_IDENT  */
-    TOK_STRING = 259,              /* TOK_STRING  */
-    TOK_NUMBER = 260,              /* TOK_NUMBER  */
+    TOK_NUMBER = 258,              /* TOK_NUMBER  */
+    TOK_IDENT = 259,               /* TOK_IDENT  */
+    TOK_STRING = 260,              /* TOK_STRING  */
     TOK_IF = 261,                  /* TOK_IF  */
     TOK_ELSE = 262,                /* TOK_ELSE  */
     TOK_GEN = 263,                 /* TOK_GEN  */
@@ -81,25 +81,12 @@ extern int yydebug;
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 430 "parser.y"
+#line 113 "parser.y"
 
-    char *str;
-    int   num;
+    int  val;
+    char var[2048];
 
-    struct {
-        char *tag;
-        char *name;
-        char *value;
-    } assign;
-
-    struct {
-        char *name;
-        int   op;   /* 1: >, 2: <, 3: >=, 4: <=, 5: ==, 6: != */
-        int   num;  /* числовая константа (для сравнения чисел) */
-        char *str;  /* строковая константа (NULL - число) */
-    } cond;
-
-#line 103 "parser.tab.h"
+#line 90 "parser.tab.h"
 
 };
 typedef union YYSTYPE YYSTYPE;

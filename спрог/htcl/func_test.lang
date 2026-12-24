@@ -1,3 +1,0 @@
-p age = "20"
-rule age_func(p age), make age
-age_func("20")
