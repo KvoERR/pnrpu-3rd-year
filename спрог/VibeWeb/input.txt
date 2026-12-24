@@ -1,0 +1,28 @@
+Барашки
+HTML
+(
+    h1 sch = "Счётчик"
+    p counter = 0 
+    button btn1 = "Жми меня"
+    button btn2 = "Вывести барашков"
+    form f1(
+        label name = "Имя" 
+        input name
+        button send = "Отправить" 
+    )
+    p result
+
+)
+JS
+(
+    alert("жопа")
+    btn1.click = counter++
+    btn2.click = (
+        if counter < 1
+            alert("Сначала потыкай кнопку")
+        for counter
+            make("барашек")
+        console(counter)
+    )
+    f1.submit = result = "Спасибо"
+)

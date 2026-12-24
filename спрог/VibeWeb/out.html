@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>Барашки</title></head>
+<body>
+<h1 id="sch">Счётчик</h1>
+<p id="counter">0</p>
+<button id="btn1">Жми меня</button>
+<button id="btn2">Вывести барашков</button>
+<form id="f1">
+<label for="name">Имя</label>
+<input id="name"/>
+<button id="send">Отправить</button>
+</form>
+<p id="result"></p>
+<script>
+const sch = document.getElementById('sch');
+let counter = 0;
+const counterEl = document.getElementById('counter');
+const btn1 = document.getElementById('btn1');
+const btn2 = document.getElementById('btn2');
+const name = document.getElementById('name');
+const send = document.getElementById('send');
+const f1 = document.getElementById('f1');
+const result = document.getElementById('result');
+alert("жопа");
+btn1.addEventListener('click', () => {
+counter++; counterEl.textContent = counter;
+});
+btn2.addEventListener('click', () => {
+if (counter < 1) {
+alert("Сначала потыкай кнопку");
+}
+for (let i = 0; i < counter; i++) {
+const card = document.createElement('div');
+card.textContent = "барашек";
+document.body.append(card);
+}
+console.log(counter);
+});
+f1.addEventListener('submit', (event) => {
+event.preventDefault();
+result.textContent = "Спасибо";
+});
+</script>
+</body></html>

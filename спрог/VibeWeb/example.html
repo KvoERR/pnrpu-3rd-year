@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Барашки</title>
+  </head>
+  <body>
+    <h1 id="label">Счётчик</h1>
+    <p id="counter">0</p>
+    <button id="btn1">Жми меня</button>
+    <button id="btn2">Вывести барашков</button>
+    <form id="f1">
+        <label for="name">Имя</label>
+        <input id="name"/>
+        <button id="send" type="submit">Отправить</button>
+    </form>
+    <p id="result">0</p>
+
+    <script>
+        const counterEl = document.getElementById('counter');
+        const btn1 = document.getElementById('btn1');
+        const btn2 = document.getElementById('btn2');
+        const form = document.getElementById('f1');
+        const nameInput = document.getElementById('name');
+        const result = document.getElementById('result');
+
+        let counter = 0;
+
+        btn1.addEventListener('click', () => {
+            counter += 1;
+            counterEl.textContent = counter;
+        });
+
+        btn2.addEventListener('click', () => {
+            if (counter < 1) {
+                alert('Сначала потыкай кнопку');
+            }
+
+            for (let i = 1; i <= counter; i++) {
+                const card = document.createElement('div');
+                card.textContent = 'барашек';
+                document.body.append(card);
+            }
+
+            console.log(`Создано карточек: ${counter}`);
+        });
+
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            result.textContent = `Спасибо`;
+        });
+
+    </script>
+  </body>
+</html>
