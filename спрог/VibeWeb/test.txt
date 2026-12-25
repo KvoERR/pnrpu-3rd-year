@@ -1,0 +1,11 @@
+test
+HTML
+(
+    button btn1 = "Не трогали"
+)
+JS
+(
+    btn1.click = (
+        btn1 = "Трогали"
+    )
+)
