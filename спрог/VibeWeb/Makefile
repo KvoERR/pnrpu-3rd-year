@@ -3,7 +3,7 @@ CFLAGS = -Wall -Wextra -g
 BISON  = bison
 FLEX   = flex
 
-INPUT  = input.txt
+INPUT  = test.txt
 OUTPUT = out.html
 
 all: vw

@@ -44,9 +44,14 @@ html_stmts:
 ;
 
 html_stmt:
-    TAG_H1 VAR '=' STRING
-        { sprintf($$, "<h1 id=\"%s\">%s</h1>", $2, $4);
-          sprintf(js_head + strlen(js_head), "const %s = document.getElementById('%s');\n", $2, $2); }
+      tag VAR '=' STRING
+            { sprintf($$, "<%s id=\"%s\">%s</%s>", $1, $2, $4, $1);
+            sprintf(js_head + strlen(js_head), "const %s = document.getElementById('%s');\n", $2, $2); }
+      | tag VAR '=' VAL
+            { sprintf($$, "<%s id=\"%s\">%d</%s>", $1, $2, $4, $1);
+            sprintf(js_head + strlen(js_head), "let %s = %d;\nconst %sEl = document.getElementById('%s');\n",
+                  $2, $4, $2, $2); }
+      | 
   | TAG_P VAR '=' VAL
         { sprintf($$, "<p id=\"%s\">%d</p>", $2, $4);
           sprintf(js_head + strlen(js_head), "let %s = %d;\nconst %sEl = document.getElementById('%s');\n",
@@ -67,6 +72,8 @@ html_stmt:
           sprintf(js_head + strlen(js_head), "const %s = document.getElementById('%s');\n", $2, $2); }
 ;
 
+tag:
+      TAG_H1 {sprintf($$, "h1");}
 
 js_stmts:
     js_stmt
