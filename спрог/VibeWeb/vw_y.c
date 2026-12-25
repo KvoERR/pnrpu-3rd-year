@@ -125,22 +125,24 @@ enum yysymbol_kind_t
   YYSYMBOL_ALERT = 14,                     /* ALERT  */
   YYSYMBOL_LOG = 15,                       /* LOG  */
   YYSYMBOL_MAKE = 16,                      /* MAKE  */
-  YYSYMBOL_VAL = 17,                       /* VAL  */
-  YYSYMBOL_VAR = 18,                       /* VAR  */
-  YYSYMBOL_STRING = 19,                    /* STRING  */
-  YYSYMBOL_20_ = 20,                       /* '('  */
-  YYSYMBOL_21_ = 21,                       /* ')'  */
-  YYSYMBOL_22_ = 22,                       /* '='  */
-  YYSYMBOL_23_ = 23,                       /* '.'  */
-  YYSYMBOL_24_ = 24,                       /* '<'  */
-  YYSYMBOL_YYACCEPT = 25,                  /* $accept  */
-  YYSYMBOL_prog = 26,                      /* prog  */
-  YYSYMBOL_html_stmts = 27,                /* html_stmts  */
-  YYSYMBOL_html_stmt = 28,                 /* html_stmt  */
-  YYSYMBOL_js_stmts = 29,                  /* js_stmts  */
-  YYSYMBOL_js_stmt = 30,                   /* js_stmt  */
-  YYSYMBOL_js_handler = 31,                /* js_handler  */
-  YYSYMBOL_js_op = 32                      /* js_op  */
+  YYSYMBOL_TEXT = 17,                      /* TEXT  */
+  YYSYMBOL_VAL = 18,                       /* VAL  */
+  YYSYMBOL_VAR = 19,                       /* VAR  */
+  YYSYMBOL_STRING = 20,                    /* STRING  */
+  YYSYMBOL_21_ = 21,                       /* '('  */
+  YYSYMBOL_22_ = 22,                       /* ')'  */
+  YYSYMBOL_23_ = 23,                       /* '='  */
+  YYSYMBOL_24_ = 24,                       /* '.'  */
+  YYSYMBOL_25_ = 25,                       /* '<'  */
+  YYSYMBOL_YYACCEPT = 26,                  /* $accept  */
+  YYSYMBOL_prog = 27,                      /* prog  */
+  YYSYMBOL_html_stmts = 28,                /* html_stmts  */
+  YYSYMBOL_html_stmt = 29,                 /* html_stmt  */
+  YYSYMBOL_tag = 30,                       /* tag  */
+  YYSYMBOL_js_stmts = 31,                  /* js_stmts  */
+  YYSYMBOL_js_stmt = 32,                   /* js_stmt  */
+  YYSYMBOL_js_ops = 33,                    /* js_ops  */
+  YYSYMBOL_js_op = 34                      /* js_op  */
 };
 typedef enum yysymbol_kind_t yysymbol_kind_t;
 
@@ -468,19 +470,19 @@ union yyalloc
 /* YYFINAL -- State number of the termination state.  */
 #define YYFINAL  4
 /* YYLAST -- Last index in YYTABLE.  */
-#define YYLAST   116
+#define YYLAST   119
 
 /* YYNTOKENS -- Number of terminals.  */
-#define YYNTOKENS  25
+#define YYNTOKENS  26
 /* YYNNTS -- Number of nonterminals.  */
-#define YYNNTS  8
+#define YYNNTS  9
 /* YYNRULES -- Number of rules.  */
-#define YYNRULES  29
+#define YYNRULES  28
 /* YYNSTATES -- Number of states.  */
-#define YYNSTATES  82
+#define YYNSTATES  78
 
 /* YYMAXUTOK -- Last valid token kind.  */
-#define YYMAXUTOK   274
+#define YYMAXUTOK   275
 
 
 /* YYTRANSLATE(TOKEN-NUM) -- Symbol number corresponding to TOKEN-NUM
@@ -498,9 +500,9 @@ static const yytype_int8 yytranslate[] =
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
-      20,    21,     2,     2,     2,     2,    23,     2,     2,     2,
+      21,    22,     2,     2,     2,     2,    24,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
-      24,    22,     2,     2,     2,     2,     2,     2,     2,     2,
+      25,    23,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
@@ -521,16 +523,16 @@ static const yytype_int8 yytranslate[] =
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     1,     2,     3,     4,
        5,     6,     7,     8,     9,    10,    11,    12,    13,    14,
-      15,    16,    17,    18,    19
+      15,    16,    17,    18,    19,    20
 };
 
 #if YYDEBUG
 /* YYRLINE[YYN] -- Source line where rule number YYN was defined.  */
-static const yytype_uint8 yyrline[] =
+static const yytype_int8 yyrline[] =
 {
-       0,    30,    30,    40,    42,    47,    50,    54,    57,    60,
-      62,    65,    72,    74,    79,    81,    86,    98,   100,   104,
-     106,   108,   110,   117,   119,   121,   123,   125,   127,   129
+       0,    30,    30,    40,    42,    47,    50,    54,    57,    59,
+      62,    68,    69,    70,    74,    76,    81,    84,    89,    91,
+      96,    98,   102,   104,   106,   108,   110,   112,   114
 };
 #endif
 
@@ -548,9 +550,10 @@ static const char *const yytname[] =
 {
   "\"end of file\"", "error", "\"invalid token\"", "SECTION_HTML",
   "SECTION_JS", "TAG_H1", "TAG_P", "TAG_BUTTON", "TAG_FORM", "TAG_LABEL",
-  "TAG_INPUT", "IF", "FOR", "INC", "ALERT", "LOG", "MAKE", "VAL", "VAR",
-  "STRING", "'('", "')'", "'='", "'.'", "'<'", "$accept", "prog",
-  "html_stmts", "html_stmt", "js_stmts", "js_stmt", "js_handler", "js_op", YY_NULLPTR
+  "TAG_INPUT", "IF", "FOR", "INC", "ALERT", "LOG", "MAKE", "TEXT", "VAL",
+  "VAR", "STRING", "'('", "')'", "'='", "'.'", "'<'", "$accept", "prog",
+  "html_stmts", "html_stmt", "tag", "js_stmts", "js_stmt", "js_ops",
+  "js_op", YY_NULLPTR
 };
 
 static const char *
@@ -560,7 +563,7 @@ yysymbol_name (yysymbol_kind_t yysymbol)
 }
 #endif
 
-#define YYPACT_NINF (-48)
+#define YYPACT_NINF (-28)
 
 #define yypact_value_is_default(Yyn) \
   ((Yyn) == YYPACT_NINF)
@@ -574,15 +577,14 @@ yysymbol_name (yysymbol_kind_t yysymbol)
    STATE-NUM.  */
 static const yytype_int8 yypact[] =
 {
-       5,    13,    36,    18,   -48,    73,    25,    29,    31,    40,
-      42,    46,    -3,   -48,    32,    48,    50,    53,    52,   -48,
-      72,   -48,    67,    71,    70,    73,    74,    75,   -48,   -48,
-     -48,     3,   -48,    41,   -48,    76,    78,    77,    79,    80,
-       6,    41,    19,   -48,   -48,   -48,    68,    51,    82,     4,
-      83,   -48,    66,    -2,    85,    30,   -48,   -48,    81,    55,
-     -48,    69,    84,    86,    87,    88,    89,   -48,   -48,   -48,
-      90,   -48,    51,   -48,   -48,   -48,   -48,   -48,   -48,    51,
-     -48,   -48
+       2,    21,    36,    10,   -28,    81,   -28,   -28,   -28,    27,
+      32,    37,    -4,   -28,    45,    44,    57,   -28,    79,   -28,
+      69,    81,    73,    74,    -1,     6,   -28,    56,   -28,   -28,
+     -28,    75,    77,    76,    78,    80,    16,    11,   -28,   -28,
+      82,    83,    85,   -10,    86,   -28,    24,   -28,   -28,    84,
+      62,    87,    88,    89,    90,    91,    92,    95,    31,    23,
+     -28,   -28,   -28,   -28,   -28,    64,    96,    62,   101,   -28,
+     -28,   -28,   -28,    62,    38,    47,   -28,   -28
 };
 
 /* YYDEFACT[STATE-NUM] -- Default reduction number in state STATE-NUM.
@@ -590,27 +592,26 @@ static const yytype_int8 yypact[] =
    means the default is an error.  */
 static const yytype_int8 yydefact[] =
 {
-       0,     0,     0,     0,     1,     0,     0,     0,     0,     0,
-       0,     0,     0,     3,     0,     7,     0,     0,     0,    10,
-       0,     4,     0,     0,     0,     0,     0,     0,     5,     6,
-       8,     0,     9,     0,    11,     0,     0,     0,     0,     0,
-       0,     0,     0,    12,    14,    15,     0,     0,     0,     0,
-       0,    24,     0,     0,     0,     0,     2,    13,     0,     0,
-      28,     0,     0,     0,     0,     0,     0,    23,    26,    25,
-       0,    29,     0,    17,    20,    19,    18,    22,    21,     0,
-      27,    16
+       0,     0,     0,     0,     1,     0,    11,    12,    13,     0,
+       0,     0,     0,     3,     0,     0,     0,     9,     0,     4,
+       7,     0,     0,     0,     0,     0,     8,     0,     6,     5,
+      10,     0,     0,     0,     0,     0,     0,     0,    14,    17,
+       0,     0,     0,     0,     0,    24,     0,     2,    15,     0,
+       0,     0,     0,     0,     0,     0,     0,     0,     0,     0,
+      18,    20,    23,    22,    21,     0,     0,     0,     0,    27,
+      19,    26,    25,     0,     0,     0,    28,    16
 };
 
 /* YYPGOTO[NTERM-NUM].  */
 static const yytype_int8 yypgoto[] =
 {
-     -48,   -48,    91,   -11,    63,   -28,   -48,   -47
+     -28,   -28,    98,    -5,   -28,   -28,    61,    12,   -27
 };
 
 /* YYDEFGOTO[NTERM-NUM].  */
 static const yytype_int8 yydefgoto[] =
 {
-       0,     2,    12,    13,    42,    43,    44,    45
+       0,     2,    12,    13,    14,    37,    38,    59,    60
 };
 
 /* YYTABLE[YYPACT[STATE-NUM]] -- What to do in state STATE-NUM.  If
@@ -618,65 +619,64 @@ static const yytype_int8 yydefgoto[] =
    number is the opposite.  If YYTABLE_NINF, syntax error.  */
 static const yytype_int8 yytable[] =
 {
-      60,    21,     6,     7,     8,     9,    10,    11,     6,     7,
-       8,     9,    10,    11,    57,    68,     3,    69,    20,    51,
-      21,    62,    63,     1,    34,    80,    52,    57,    53,    54,
-      35,    36,    81,    37,    38,    39,     4,    40,     5,    41,
-      56,    35,    36,    14,    37,    38,    39,    15,    40,    16,
-      41,    71,    35,    36,    22,    37,    38,    39,    17,    40,
-      18,    41,    35,    36,    19,    37,    38,    39,    51,    59,
-      23,    41,    24,    25,    26,    52,    27,    53,     6,     7,
-       8,     9,    10,    11,    65,    66,    28,    67,    29,    30,
-      73,     0,    58,    32,    46,    33,    47,    48,    72,    49,
-      50,    61,    64,    70,    55,    74,     0,    75,    76,    77,
-      78,     0,    79,     0,     0,     0,    31
+      39,     6,     7,     8,     9,    10,    11,    19,    52,    53,
+      39,     6,     7,     8,     9,    10,    11,    28,    18,    29,
+      19,     1,    31,    32,     3,    33,    34,    35,    30,    45,
+      36,     5,    70,    47,    31,    32,     4,    33,    34,    35,
+      46,    55,    58,    56,    45,    69,    15,    70,    70,    31,
+      32,    16,    33,    34,    35,    68,    17,    58,    31,    32,
+      76,    33,    34,    35,    20,    21,    58,    31,    32,    77,
+      33,    34,    35,    31,    32,    36,    33,    34,    35,    74,
+      22,    58,    71,    23,    72,    75,     6,     7,     8,     9,
+      10,    11,    24,    26,    40,    27,    41,    42,    48,    43,
+       0,    44,    57,     0,    50,    51,    54,    49,     0,    61,
+      62,    63,    64,     0,    65,    66,    67,    73,    55,    25
 };
 
 static const yytype_int8 yycheck[] =
 {
-      47,    12,     5,     6,     7,     8,     9,    10,     5,     6,
-       7,     8,     9,    10,    42,    17,     3,    19,    21,    13,
-      31,    17,    18,    18,    21,    72,    20,    55,    22,    23,
-      11,    12,    79,    14,    15,    16,     0,    18,    20,    20,
-      21,    11,    12,    18,    14,    15,    16,    18,    18,    18,
-      20,    21,    11,    12,    22,    14,    15,    16,    18,    18,
-      18,    20,    11,    12,    18,    14,    15,    16,    13,    18,
-      22,    20,    22,    20,    22,    20,     4,    22,     5,     6,
-       7,     8,     9,    10,    18,    19,    19,    21,    17,    19,
-      21,    -1,    24,    19,    18,    20,    18,    20,    17,    20,
-      20,    19,    19,    18,    41,    21,    -1,    21,    21,    21,
-      21,    -1,    22,    -1,    -1,    -1,    25
+      27,     5,     6,     7,     8,     9,    10,    12,    18,    19,
+      37,     5,     6,     7,     8,     9,    10,    18,    22,    20,
+      25,    19,    11,    12,     3,    14,    15,    16,    22,    13,
+      19,    21,    59,    22,    11,    12,     0,    14,    15,    16,
+      24,    17,    19,    19,    13,    22,    19,    74,    75,    11,
+      12,    19,    14,    15,    16,    24,    19,    19,    11,    12,
+      22,    14,    15,    16,    19,    21,    19,    11,    12,    22,
+      14,    15,    16,    11,    12,    19,    14,    15,    16,    67,
+      23,    19,    18,     4,    20,    73,     5,     6,     7,     8,
+       9,    10,    23,    20,    19,    21,    19,    21,    37,    21,
+      -1,    21,    18,    -1,    21,    20,    20,    25,    -1,    22,
+      22,    22,    22,    -1,    23,    23,    21,    21,    17,    21
 };
 
 /* YYSTOS[STATE-NUM] -- The symbol kind of the accessing symbol of
    state STATE-NUM.  */
 static const yytype_int8 yystos[] =
 {
-       0,    18,    26,     3,     0,    20,     5,     6,     7,     8,
-       9,    10,    27,    28,    18,    18,    18,    18,    18,    18,
-      21,    28,    22,    22,    22,    20,    22,     4,    19,    17,
-      19,    27,    19,    20,    21,    11,    12,    14,    15,    16,
-      18,    20,    29,    30,    31,    32,    18,    18,    20,    20,
-      20,    13,    20,    22,    23,    29,    21,    30,    24,    18,
-      32,    19,    17,    18,    19,    18,    19,    21,    17,    19,
-      18,    21,    17,    21,    21,    21,    21,    21,    21,    22,
-      32,    32
+       0,    19,    27,     3,     0,    21,     5,     6,     7,     8,
+       9,    10,    28,    29,    30,    19,    19,    19,    22,    29,
+      19,    21,    23,     4,    23,    28,    20,    21,    18,    20,
+      22,    11,    12,    14,    15,    16,    19,    31,    32,    34,
+      19,    19,    21,    21,    21,    13,    24,    22,    32,    25,
+      21,    20,    18,    19,    20,    17,    19,    18,    19,    33,
+      34,    22,    22,    22,    22,    23,    23,    21,    24,    22,
+      34,    18,    20,    21,    33,    33,    22,    22
 };
 
 /* YYR1[RULE-NUM] -- Symbol kind of the left-hand side of rule RULE-NUM.  */
 static const yytype_int8 yyr1[] =
 {
-       0,    25,    26,    27,    27,    28,    28,    28,    28,    28,
-      28,    28,    29,    29,    30,    30,    31,    32,    32,    32,
-      32,    32,    32,    32,    32,    32,    32,    32,    32,    32
+       0,    26,    27,    28,    28,    29,    29,    29,    29,    29,
+      29,    30,    30,    30,    31,    31,    32,    32,    33,    33,
+      34,    34,    34,    34,    34,    34,    34,    34,    34
 };
 
 /* YYR2[RULE-NUM] -- Number of symbols on the right-hand side of rule RULE-NUM.  */
 static const yytype_int8 yyr2[] =
 {
-       0,     2,     9,     1,     2,     4,     4,     2,     4,     4,
-       2,     5,     1,     2,     1,     1,     5,     4,     4,     4,
-       4,     4,     4,     3,     2,     3,     3,     5,     3,     3
+       0,     2,     9,     1,     2,     4,     4,     2,     4,     2,
+       5,     1,     1,     1,     1,     2,     7,     1,     1,     2,
+       4,     4,     4,     4,     2,     5,     5,     5,     7
 };
 
 
@@ -1162,179 +1162,161 @@ yyreduce:
 #line 1163 "vw_y.c"
     break;
 
-  case 5: /* html_stmt: TAG_H1 VAR '=' STRING  */
+  case 5: /* html_stmt: tag VAR '=' STRING  */
 #line 48 "vw.y"
-        { sprintf((yyval.var), "<h1 id=\"%s\">%s</h1>", (yyvsp[-2].var), (yyvsp[0].var));
-          sprintf(js_head + strlen(js_head), "const %s = document.getElementById('%s');\n", (yyvsp[-2].var), (yyvsp[-2].var)); }
+            { sprintf((yyval.var), "<%s id=\"%s\">%s</%s>", (yyvsp[-3].var), (yyvsp[-2].var), (yyvsp[0].var), (yyvsp[-3].var));
+            sprintf(js_head + strlen(js_head), "const %s = document.getElementById('%s');\n", (yyvsp[-2].var), (yyvsp[-2].var)); }
 #line 1170 "vw_y.c"
     break;
 
-  case 6: /* html_stmt: TAG_P VAR '=' VAL  */
+  case 6: /* html_stmt: tag VAR '=' VAL  */
 #line 51 "vw.y"
-        { sprintf((yyval.var), "<p id=\"%s\">%d</p>", (yyvsp[-2].var), (yyvsp[0].val));
-          sprintf(js_head + strlen(js_head), "let %s = %d;\nconst %sEl = document.getElementById('%s');\n",
-                (yyvsp[-2].var), (yyvsp[0].val), (yyvsp[-2].var), (yyvsp[-2].var)); }
+            { sprintf((yyval.var), "<%s id=\"%s\">%d</%s>", (yyvsp[-3].var), (yyvsp[-2].var), (yyvsp[0].val), (yyvsp[-3].var));
+            sprintf(js_head + strlen(js_head), "let %s = %d;\nconst %sEl = document.getElementById('%s');\n",
+                  (yyvsp[-2].var), (yyvsp[0].val), (yyvsp[-2].var), (yyvsp[-2].var)); }
 #line 1178 "vw_y.c"
     break;
 
-  case 7: /* html_stmt: TAG_P VAR  */
+  case 7: /* html_stmt: tag VAR  */
 #line 55 "vw.y"
-        { sprintf((yyval.var), "<p id=\"%s\"></p>", (yyvsp[0].var));
-          sprintf(js_head + strlen(js_head), "const %s = document.getElementById('%s');\n", (yyvsp[0].var), (yyvsp[0].var)); }
+            { sprintf((yyval.var), "<%s id=\"%s\"></%s>", (yyvsp[-1].var), (yyvsp[0].var), (yyvsp[-1].var));
+            sprintf(js_head + strlen(js_head), "const %s = document.getElementById('%s');\n", (yyvsp[0].var), (yyvsp[0].var)); }
 #line 1185 "vw_y.c"
     break;
 
-  case 8: /* html_stmt: TAG_BUTTON VAR '=' STRING  */
+  case 8: /* html_stmt: TAG_LABEL VAR '=' STRING  */
 #line 58 "vw.y"
-        { sprintf((yyval.var), "<button id=\"%s\">%s</button>", (yyvsp[-2].var), (yyvsp[0].var));
-          sprintf(js_head + strlen(js_head), "const %s = document.getElementById('%s');\n", (yyvsp[-2].var), (yyvsp[-2].var)); }
-#line 1192 "vw_y.c"
+            { sprintf((yyval.var), "<label for=\"%s\">%s</label>", (yyvsp[-2].var), (yyvsp[0].var)); }
+#line 1191 "vw_y.c"
     break;
 
-  case 9: /* html_stmt: TAG_LABEL VAR '=' STRING  */
-#line 61 "vw.y"
-        { sprintf((yyval.var), "<label for=\"%s\">%s</label>", (yyvsp[-2].var), (yyvsp[0].var)); }
+  case 9: /* html_stmt: TAG_INPUT VAR  */
+#line 60 "vw.y"
+            { sprintf((yyval.var), "<input id=\"%s\"/>", (yyvsp[0].var));
+            sprintf(js_head + strlen(js_head), "const %s = document.getElementById('%s');\n", (yyvsp[0].var), (yyvsp[0].var)); }
 #line 1198 "vw_y.c"
     break;
 
-  case 10: /* html_stmt: TAG_INPUT VAR  */
+  case 10: /* html_stmt: TAG_FORM VAR '(' html_stmts ')'  */
 #line 63 "vw.y"
-        { sprintf((yyval.var), "<input id=\"%s\"/>", (yyvsp[0].var));
-          sprintf(js_head + strlen(js_head), "const %s = document.getElementById('%s');\n", (yyvsp[0].var), (yyvsp[0].var)); }
+            { sprintf((yyval.var), "<form id=\"%s\">\n%s\n</form>", (yyvsp[-3].var), (yyvsp[-1].var));
+            sprintf(js_head + strlen(js_head), "const %s = document.getElementById('%s');\n", (yyvsp[-3].var), (yyvsp[-3].var)); }
 #line 1205 "vw_y.c"
     break;
 
-  case 11: /* html_stmt: TAG_FORM VAR '(' html_stmts ')'  */
-#line 66 "vw.y"
-        { sprintf((yyval.var), "<form id=\"%s\">\n%s\n</form>", (yyvsp[-3].var), (yyvsp[-1].var));
-          sprintf(js_head + strlen(js_head), "const %s = document.getElementById('%s');\n", (yyvsp[-3].var), (yyvsp[-3].var)); }
-#line 1212 "vw_y.c"
+  case 11: /* tag: TAG_H1  */
+#line 68 "vw.y"
+             {sprintf((yyval.var), "h1");}
+#line 1211 "vw_y.c"
     break;
 
-  case 12: /* js_stmts: js_stmt  */
-#line 73 "vw.y"
-        { sprintf((yyval.var), "%s", (yyvsp[0].var)); }
-#line 1218 "vw_y.c"
+  case 12: /* tag: TAG_P  */
+#line 69 "vw.y"
+            {sprintf((yyval.var), "p");}
+#line 1217 "vw_y.c"
     break;
 
-  case 13: /* js_stmts: js_stmts js_stmt  */
+  case 13: /* tag: TAG_BUTTON  */
+#line 70 "vw.y"
+                 {sprintf((yyval.var), "button");}
+#line 1223 "vw_y.c"
+    break;
+
+  case 14: /* js_stmts: js_stmt  */
 #line 75 "vw.y"
+        { sprintf((yyval.var), "%s", (yyvsp[0].var)); }
+#line 1229 "vw_y.c"
+    break;
+
+  case 15: /* js_stmts: js_stmts js_stmt  */
+#line 77 "vw.y"
         { sprintf((yyval.var), "%s\n%s", (yyvsp[-1].var), (yyvsp[0].var)); }
-#line 1224 "vw_y.c"
+#line 1235 "vw_y.c"
     break;
 
-  case 14: /* js_stmt: js_handler  */
-#line 80 "vw.y"
-        { sprintf((yyval.var), "%s", (yyvsp[0].var)); }
-#line 1230 "vw_y.c"
-    break;
-
-  case 15: /* js_stmt: js_op  */
+  case 16: /* js_stmt: VAR '.' VAR '=' '(' js_ops ')'  */
 #line 82 "vw.y"
+            { sprintf((yyval.var), "%s.addEventListener('%s', () => {\n%s\n});",
+                        (yyvsp[-6].var), (yyvsp[-4].var), (yyvsp[-1].var)); }
+#line 1242 "vw_y.c"
+    break;
+
+  case 17: /* js_stmt: js_op  */
+#line 85 "vw.y"
+            { sprintf((yyval.var), "%s", (yyvsp[0].var)); }
+#line 1248 "vw_y.c"
+    break;
+
+  case 18: /* js_ops: js_op  */
+#line 90 "vw.y"
         { sprintf((yyval.var), "%s", (yyvsp[0].var)); }
-#line 1236 "vw_y.c"
+#line 1254 "vw_y.c"
     break;
 
-  case 16: /* js_handler: VAR '.' VAR '=' js_op  */
-#line 87 "vw.y"
-        {
-            if (strcmp((yyvsp[-2].var), "submit") == 0)
-                sprintf((yyval.var), "%s.addEventListener('submit', (event) => {\n"
-                            "event.preventDefault();\n%s\n});", (yyvsp[-4].var), (yyvsp[0].var));
-            else
-                sprintf((yyval.var), "%s.addEventListener('%s', () => {\n%s\n});",
-                        (yyvsp[-4].var), (yyvsp[-2].var), (yyvsp[0].var));
-        }
-#line 1249 "vw_y.c"
+  case 19: /* js_ops: js_ops js_op  */
+#line 92 "vw.y"
+        { sprintf((yyval.var), "%s\n%s", (yyvsp[-1].var), (yyvsp[0].var)); }
+#line 1260 "vw_y.c"
     break;
 
-  case 17: /* js_op: ALERT '(' STRING ')'  */
-#line 99 "vw.y"
+  case 20: /* js_op: ALERT '(' STRING ')'  */
+#line 97 "vw.y"
         { sprintf((yyval.var), "alert(\"%s\");", (yyvsp[-1].var)); }
-#line 1255 "vw_y.c"
+#line 1266 "vw_y.c"
     break;
 
-  case 18: /* js_op: MAKE '(' STRING ')'  */
-#line 101 "vw.y"
-        { sprintf((yyval.var), "const card = document.createElement('div');\n"
-                      "card.textContent = \"%s\";\n"
-                      "document.body.append(card);", (yyvsp[-1].var)); }
-#line 1263 "vw_y.c"
+  case 21: /* js_op: MAKE '(' STRING ')'  */
+#line 99 "vw.y"
+        { sprintf((yyval.var), "const make = document.createElement('div');\n"
+                      "make.textContent = \"%s\";\n"
+                      "document.body.append(make);", (yyvsp[-1].var)); }
+#line 1274 "vw_y.c"
     break;
 
-  case 19: /* js_op: LOG '(' VAR ')'  */
-#line 105 "vw.y"
+  case 22: /* js_op: LOG '(' VAR ')'  */
+#line 103 "vw.y"
         { sprintf((yyval.var), "console.log(%s);", (yyvsp[-1].var)); }
-#line 1269 "vw_y.c"
+#line 1280 "vw_y.c"
     break;
 
-  case 20: /* js_op: LOG '(' VAL ')'  */
-#line 107 "vw.y"
+  case 23: /* js_op: LOG '(' VAL ')'  */
+#line 105 "vw.y"
         { sprintf((yyval.var), "console.log(%d);", (yyvsp[-1].val)); }
-#line 1275 "vw_y.c"
-    break;
-
-  case 21: /* js_op: VAR '(' STRING ')'  */
-#line 109 "vw.y"
-        { sprintf((yyval.var), "%s(\"%s\");", (yyvsp[-3].var), (yyvsp[-1].var)); }
-#line 1281 "vw_y.c"
-    break;
-
-  case 22: /* js_op: VAR '(' VAR ')'  */
-#line 111 "vw.y"
-        {
-            if (strcmp((yyvsp[-3].var), "console") == 0)
-                sprintf((yyval.var), "console.log(%s);", (yyvsp[-1].var));
-            else
-                sprintf((yyval.var), "%s(%s);", (yyvsp[-3].var), (yyvsp[-1].var));
-        }
-#line 1292 "vw_y.c"
-    break;
-
-  case 23: /* js_op: VAR '(' ')'  */
-#line 118 "vw.y"
-        { sprintf((yyval.var), "%s();", (yyvsp[-2].var)); }
-#line 1298 "vw_y.c"
+#line 1286 "vw_y.c"
     break;
 
   case 24: /* js_op: VAR INC  */
-#line 120 "vw.y"
+#line 107 "vw.y"
         { sprintf((yyval.var), "%s++; %sEl.textContent = %s;", (yyvsp[-1].var), (yyvsp[-1].var), (yyvsp[-1].var)); }
+#line 1292 "vw_y.c"
+    break;
+
+  case 25: /* js_op: VAR '.' TEXT '=' STRING  */
+#line 109 "vw.y"
+        { sprintf((yyval.var), "%s.textContent = \"%s\";", (yyvsp[-4].var), (yyvsp[0].var)); }
+#line 1298 "vw_y.c"
+    break;
+
+  case 26: /* js_op: VAR '.' TEXT '=' VAL  */
+#line 111 "vw.y"
+        { sprintf((yyval.var), "%s.textContent = %d;", (yyvsp[-4].var), (yyvsp[0].val)); }
 #line 1304 "vw_y.c"
     break;
 
-  case 25: /* js_op: VAR '=' STRING  */
-#line 122 "vw.y"
-        { sprintf((yyval.var), "%s.textContent = \"%s\";", (yyvsp[-2].var), (yyvsp[0].var)); }
+  case 27: /* js_op: FOR VAR '(' js_ops ')'  */
+#line 113 "vw.y"
+        { sprintf((yyval.var), "for (let i = 0; i < %s; i++) {\n%s\n}", (yyvsp[-3].var), (yyvsp[-1].var)); }
 #line 1310 "vw_y.c"
     break;
 
-  case 26: /* js_op: VAR '=' VAL  */
-#line 124 "vw.y"
-        { sprintf((yyval.var), "%s.textContent = %d;", (yyvsp[-2].var), (yyvsp[0].val)); }
+  case 28: /* js_op: IF VAR '<' VAL '(' js_ops ')'  */
+#line 115 "vw.y"
+        { sprintf((yyval.var), "if (%s < %d) {\n%s\n}", (yyvsp[-5].var), (yyvsp[-3].val), (yyvsp[-1].var)); }
 #line 1316 "vw_y.c"
     break;
 
-  case 27: /* js_op: IF VAR '<' VAL js_op  */
-#line 126 "vw.y"
-        { sprintf((yyval.var), "if (%s < %d) {\n%s\n}", (yyvsp[-3].var), (yyvsp[-1].val), (yyvsp[0].var)); }
-#line 1322 "vw_y.c"
-    break;
 
-  case 28: /* js_op: FOR VAR js_op  */
-#line 128 "vw.y"
-        { sprintf((yyval.var), "for (let i = 0; i < %s; i++) {\n%s\n}", (yyvsp[-1].var), (yyvsp[0].var)); }
-#line 1328 "vw_y.c"
-    break;
-
-  case 29: /* js_op: '(' js_stmts ')'  */
-#line 130 "vw.y"
-        { sprintf((yyval.var), "%s", (yyvsp[-1].var)); }
-#line 1334 "vw_y.c"
-    break;
-
-
-#line 1338 "vw_y.c"
+#line 1320 "vw_y.c"
 
       default: break;
     }
@@ -1527,7 +1509,7 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 132 "vw.y"
+#line 117 "vw.y"
 
 
 void yyerror(const char *s)

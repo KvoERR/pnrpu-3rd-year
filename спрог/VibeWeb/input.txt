@@ -15,13 +15,19 @@ HTML
 )
 JS
 (
-    btn1.click = counter++
-    btn2.click = (
-        if counter < 1
-            alert("Сначала потыкай кнопку")
-        for counter
-            make("барашек")
-        console(counter)
+    btn1.click = (
+        counter++
     )
-    f1.submit = result = "Спасибо"
+    btn2.click = (
+        if counter < 1 (
+            alert("Сначала потыкай кнопку")
+        )
+        for counter (
+            make("барашек")
+        )
+        log(counter)
+    )
+    f1.submit = (
+        result.text = "Спасибо"
+    )
 )

@@ -20,7 +20,8 @@ digit [0-9]
 
 "alert"      { return ALERT; }
 "log"        { return LOG; }
-"make"       { return MAKE;}
+"make"       { return MAKE; }
+"text"       { return TEXT; }
 "if"         { return IF; }
 "for"        { return FOR; }
 

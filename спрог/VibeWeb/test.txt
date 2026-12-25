@@ -6,6 +6,6 @@ HTML
 JS
 (
     btn1.click = (
-        btn1 = "Трогали"
+        btn1.text = "Трогали"
     )
 )
