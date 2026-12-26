@@ -8,12 +8,23 @@ HTML
     form f1(
         label name = "Имя" 
         input name
+        label age = "Возраст"
+        input age
         button send = "Отправить" 
     )
+    button btn3 = "Не трогай"
     p result
 )
 JS
 (
+    rule agator(age) = (
+        if age < 18 (
+            ans("Малой")
+        )
+        else (
+            ans("Взросли")
+        )
+    )
     btn1.click = (
         counter++
     )
@@ -27,6 +38,9 @@ JS
         log(counter)
     )
     f1.submit = (
-        result.text = "Спасибо"
+        result.text = agator(age)
+    )
+    btn3.click = (
+        btn3.text = "Трогали"
     )
 )

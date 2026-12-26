@@ -19,6 +19,7 @@ static char js_head[2048];
 %token TAG_H1 TAG_P TAG_BUTTON TAG_FORM TAG_LABEL TAG_INPUT
 %token IF FOR INC
 %token ALERT LOG MAKE TEXT
+%token RULE ANS ELSE
 %token EQ "=="
 %token NE "!="
 %token GE ">="
@@ -27,7 +28,7 @@ static char js_head[2048];
 %token <val> VAL
 %token <var> VAR STRING
 
-%type <var> html_stmts html_stmt tag js_stmts js_stmt js_ops js_op compar arith
+%type <var> html_stmts html_stmt tag js_stmts js_stmt js_ops js_op compar arith params
 
 %left '+' '-'
 %left '*' '/'
@@ -85,41 +86,58 @@ js_stmts:
 ;
 
 js_stmt:
-      VAR '.' VAR '=' '(' js_ops ')'
-            { sprintf($$, "%s.addEventListener('%s', () => {\n%s\n});",
-                        $1, $3, $6); }
-      | js_op
-            { sprintf($$, "%s", $1); }
+      RULE VAR '(' params ')' '=' '(' js_stmts ')'
+            { sprintf($$, "function %s(%s) {\n%s\n}", $2, $4, $8); }
+      | VAR '.' VAR '=' '(' js_stmts ')'
+            {
+                if (strcmp($3, "submit") == 0)
+                    sprintf($$, "%s.addEventListener('submit', (event) => {\n"
+                                "event.preventDefault();\n%s\n});",
+                            $1, $6);
+                else
+                    sprintf($$, "%s.addEventListener('%s', () => {\n%s\n});",
+                            $1, $3, $6);
+            }
+      | ALERT '(' STRING ')'
+            { sprintf($$, "alert(\"%s\");", $3); }
+      | ANS '(' STRING ')'
+            { sprintf($$, "return \"%s\";", $3); }
+      | ANS '(' arith ')'
+            { sprintf($$, "return %s;", $3); }
+      | VAR '(' ')'
+            { sprintf($$, "%s();", $1); }
+      | VAR '(' STRING ')'
+            { sprintf($$, "%s(\"%s\");", $1, $3); }
+      | VAR '(' arith ')'
+            { sprintf($$, "%s(%s);", $1, $3); }
+      | MAKE '(' STRING ')'
+            { sprintf($$, "const make = document.createElement('div');\n"
+                        "make.textContent = \"%s\";\n"
+                        "document.body.append(make);", $3); }
+      | LOG '(' arith ')'
+            { sprintf($$, "console.log(%s);", $3); }
+      | VAR INC
+            { sprintf($$, "%s++; %sEl.textContent = %s;", $1, $1, $1); }
+      | VAR '=' arith
+            { sprintf($$, "%s = %s; %sEl.textContent = %s;", $1, $3, $1, $1); }
+      | VAR '.' TEXT '=' STRING
+            { sprintf($$, "%s.textContent = \"%s\";", $1, $5); }
+      | VAR '.' TEXT '=' arith
+            { sprintf($$, "%s.textContent = %s;", $1, $5); }
+      | FOR VAR '(' js_stmts ')'
+            { sprintf($$, "for (let i = 0; i < %s; i++) {\n%s\n}", $2, $4); }
+      | IF arith compar arith '(' js_stmts ')' ELSE '(' js_stmts ')'
+            { sprintf($$, "if (%s %s %s) {\n%s\n} else {\n%s\n}",
+                        $2, $3, $4, $6, $10); }
+      | IF arith compar arith '(' js_stmts ')'
+            { sprintf($$, "if (%s %s %s) {\n%s\n}", $2, $3, $4, $6); }
 ;
 
-js_ops:
-    js_op
+params:
+      VAR
         { sprintf($$, "%s", $1); }
-  | js_ops js_op
-        { sprintf($$, "%s\n%s", $1, $2); }
-;
-
-js_op:
-    ALERT '(' STRING ')'
-        { sprintf($$, "alert(\"%s\");", $3); }
-  | MAKE '(' STRING ')'
-        { sprintf($$, "const make = document.createElement('div');\n"
-                      "make.textContent = \"%s\";\n"
-                      "document.body.append(make);", $3); }
-  | LOG '(' arith ')'
-        { sprintf($$, "console.log(%s);", $3); }
-  | VAR INC
-        { sprintf($$, "%s++; %sEl.textContent = %s;", $1, $1, $1); }
-  | VAR '=' arith
-        { sprintf($$, "%s = %s; %sEl.textContent = %s;", $1, $3, $1, $1); }
-  | VAR '.' TEXT '=' STRING
-        { sprintf($$, "%s.textContent = \"%s\";", $1, $5); }
-  | VAR '.' TEXT '=' arith
-        { sprintf($$, "%s.textContent = %s;", $1, $5); }
-  | FOR VAR '(' js_ops ')'
-        { sprintf($$, "for (let i = 0; i < %s; i++) {\n%s\n}", $2, $4); }
-  | IF arith compar arith '(' js_ops ')'
-        { sprintf($$, "if (%s %s %s) {\n%s\n}", $2, $3, $4, $6); }
+    | params ',' VAR
+        { sprintf($$, "%s, %s", $1, $3); }
 ;
 
 compar:

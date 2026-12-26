@@ -19,9 +19,13 @@ digit [0-9]
 "input"      { return TAG_INPUT; }
 
 "alert"      { return ALERT; }
+
 "log"        { return LOG; }
 "make"       { return MAKE; }
 "text"       { return TEXT; }
+"rule"       { return RULE; }
+"ans"        { return ANS; }
+"else"       { return ELSE; }
 "if"         { return IF; }
 "for"        { return FOR; }
 
