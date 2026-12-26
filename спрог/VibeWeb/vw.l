@@ -34,8 +34,17 @@ digit [0-9]
         return VAR; }
 
 "++"         { return INC; }
-"="          { return '='; }
+"=="         { return EQ; }
+"!="         { return NE; }
+">="         { return GE; }
+"<="         { return LE; }
+">"          { return '>'; }
 "<"          { return '<'; }
+"="          { return '='; }
+"+"          { return '+'; }
+"-"          { return '-'; }
+"*"          { return '*'; }
+"/"          { return '/'; }
 "("          { return '('; }
 ")"          { return ')'; }
 "."          { return '.'; }

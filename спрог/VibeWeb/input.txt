@@ -11,7 +11,6 @@ HTML
         button send = "Отправить" 
     )
     p result
-
 )
 JS
 (

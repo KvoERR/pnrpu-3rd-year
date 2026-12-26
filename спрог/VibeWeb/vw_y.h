@@ -69,9 +69,13 @@ extern int yydebug;
     LOG = 270,                     /* LOG  */
     MAKE = 271,                    /* MAKE  */
     TEXT = 272,                    /* TEXT  */
-    VAL = 273,                     /* VAL  */
-    VAR = 274,                     /* VAR  */
-    STRING = 275                   /* STRING  */
+    EQ = 273,                      /* "=="  */
+    NE = 274,                      /* "!="  */
+    GE = 275,                      /* ">="  */
+    LE = 276,                      /* "<="  */
+    VAL = 277,                     /* VAL  */
+    VAR = 278,                     /* VAR  */
+    STRING = 279                   /* STRING  */
   };
   typedef enum yytokentype yytoken_kind_t;
 #endif
@@ -85,7 +89,7 @@ union YYSTYPE
     int  val;
     char var[2048];
 
-#line 89 "vw_y.h"
+#line 93 "vw_y.h"
 
 };
 typedef union YYSTYPE YYSTYPE;

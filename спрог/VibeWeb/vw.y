@@ -19,11 +19,18 @@ static char js_head[2048];
 %token TAG_H1 TAG_P TAG_BUTTON TAG_FORM TAG_LABEL TAG_INPUT
 %token IF FOR INC
 %token ALERT LOG MAKE TEXT
+%token EQ "=="
+%token NE "!="
+%token GE ">="
+%token LE "<="
 
 %token <val> VAL
 %token <var> VAR STRING
 
-%type <var> html_stmts html_stmt tag js_stmts js_stmt js_ops js_op
+%type <var> html_stmts html_stmt tag js_stmts js_stmt js_ops js_op compar arith
+
+%left '+' '-'
+%left '*' '/'
 
 %%
 prog:
@@ -99,20 +106,44 @@ js_op:
         { sprintf($$, "const make = document.createElement('div');\n"
                       "make.textContent = \"%s\";\n"
                       "document.body.append(make);", $3); }
-  | LOG '(' VAR ')'
+  | LOG '(' arith ')'
         { sprintf($$, "console.log(%s);", $3); }
-  | LOG '(' VAL ')'
-        { sprintf($$, "console.log(%d);", $3); }
   | VAR INC
         { sprintf($$, "%s++; %sEl.textContent = %s;", $1, $1, $1); }
+  | VAR '=' arith
+        { sprintf($$, "%s = %s; %sEl.textContent = %s;", $1, $3, $1, $1); }
   | VAR '.' TEXT '=' STRING
         { sprintf($$, "%s.textContent = \"%s\";", $1, $5); }
-  | VAR '.' TEXT '=' VAL
-        { sprintf($$, "%s.textContent = %d;", $1, $5); }
+  | VAR '.' TEXT '=' arith
+        { sprintf($$, "%s.textContent = %s;", $1, $5); }
   | FOR VAR '(' js_ops ')'
         { sprintf($$, "for (let i = 0; i < %s; i++) {\n%s\n}", $2, $4); }
-  | IF VAR '<' VAL '(' js_ops ')'
-        { sprintf($$, "if (%s < %d) {\n%s\n}", $2, $4, $6); }
+  | IF arith compar arith '(' js_ops ')'
+        { sprintf($$, "if (%s %s %s) {\n%s\n}", $2, $3, $4, $6); }
+;
+
+compar:
+      "==" { sprintf($$, "=="); }
+    | "!=" { sprintf($$, "!="); }
+    | ">=" { sprintf($$, ">="); }
+    | "<=" { sprintf($$, "<="); }
+    | '>'  { sprintf($$, ">"); }
+    | '<'  { sprintf($$, "<"); }
+;
+
+arith:
+      VAL
+        { sprintf($$, "%d", $1); }
+    | VAR
+        { sprintf($$, "%s", $1); }
+    | arith '+' arith
+        { sprintf($$, "(%s + %s)", $1, $3); }
+    | arith '-' arith
+        { sprintf($$, "(%s - %s)", $1, $3); }
+    | arith '*' arith
+        { sprintf($$, "(%s * %s)", $1, $3); }
+    | arith '/' arith
+        { sprintf($$, "(%s / %s)", $1, $3); }
 ;
 %%
 
